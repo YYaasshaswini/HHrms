@@ -1,0 +1,603 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+
+{% block head %}
+<style>
+  /* Dashboard specific styles */
+  .welcome-section {
+    margin-bottom: 30px;
+    position: relative;
+  }
+
+  .welcome-section h1 {
+    margin-bottom: 10px;
+  }
+
+  .role-display {
+    font-size: 1.1em;
+    color: var(--color-dark);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* Live Clock Styles */
+  .live-clock {
+    position: absolute;
+    top: 0;
+    right: 0;
+    background: var(--color-primary);
+    color: white;
+    padding: 10px 15px;
+    border-radius: 8px;
+    font-size: 1.2em;
+    font-weight: bold;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  }
+
+  .date-display {
+    font-size: 0.9em;
+    opacity: 0.9;
+  }
+
+  .time-display {
+    font-size: 1.1em;
+  }
+
+  /* Stats Grid */
+  .stats-grid {
+    display: grid;
+    /* Keeping the original width as requested */
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 20px;
+    margin-bottom: 30px;
+  }
+
+  .stat-card {
+    flex: 1;
+    background: white;
+    padding: 20px;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+    border-left: 5px solid var(--color-primary);
+  }
+
+  .stat-card h3 {
+    border: none;
+    padding-bottom: 0;
+    margin-bottom: 5px;
+    font-size: 1.1em;
+  }
+
+  .stat-card p {
+    font-size: 2em;
+    font-weight: bold;
+    color: var(--color-dark);
+    margin: 10px 0;
+  }
+
+  .stat-card .pending {
+    color: var(--color-danger);
+  }
+
+  .action-grid {
+    display: grid;
+    /* Keeping the original width as requested */
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 20px;
+    margin: 20px 0;
+  }
+
+  .action-card {
+    background: white;
+    padding: 20px;
+    border-radius: 8px;
+    text-align: center;
+    text-decoration: none;
+    color: var(--color-dark);
+    transition: transform 0.3s, box-shadow 0.3s;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  }
+
+  .action-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+  }
+
+  .action-card i {
+    font-size: 2em;
+    color: var(--color-primary);
+    margin-bottom: 10px;
+    display: block;
+  }
+
+  .activity-list {
+    margin-top: 20px;
+  }
+
+  .activity-item {
+    display: flex;
+    align-items: start;
+    padding: 15px;
+    border-bottom: 1px solid var(--color-border);
+    background: white;
+    margin-bottom: 10px;
+    border-radius: 4px;
+  }
+
+  .activity-item i {
+    color: var(--color-primary);
+    margin-right: 15px;
+    margin-top: 3px;
+  }
+
+  .activity-content {
+    flex: 1;
+  }
+
+  .activity-text {
+    margin: 0;
+    color: var(--color-dark);
+  }
+
+  .activity-time {
+    font-size: 0.85em;
+    color: #666;
+  }
+
+  /* Chat-like message boxes for activities */
+  .activity-message {
+    display: flex;
+    margin-bottom: 15px;
+  }
+
+  .activity-message.admin {
+    justify-content: flex-end;
+  }
+
+  .activity-message.employee {
+    justify-content: flex-start;
+  }
+
+  .activity-bubble {
+    max-width: 80%;
+    padding: 10px 15px;
+    border-radius: 15px;
+    position: relative;
+  }
+
+  .activity-message.admin .activity-bubble {
+    background-color: var(--color-primary);
+    color: white;
+    border-bottom-right-radius: 0;
+  }
+
+  .activity-message.employee .activity-bubble {
+    background-color: #f1f1f1;
+    color: #333;
+    border-bottom-left-radius: 0;
+  }
+
+  .activity-meta {
+    font-size: 0.8rem;
+    color: #777;
+    margin-top: 5px;
+  }
+
+  .activity-message.admin .activity-meta {
+    text-align: right;
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 40px;
+    color: #666;
+  }
+
+  .empty-state i {
+    font-size: 3em;
+    color: var(--color-border);
+    margin-bottom: 10px;
+  }
+
+  /* START: --- NEW CHATBOT STYLES --- */
+  .chatbot-widget {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    width: 350px;
+    max-height: 500px;
+    background: #fff;
+    border-radius: 10px;
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.2);
+    display: none; /* Hidden by default */
+    flex-direction: column;
+    z-index: 1000;
+  }
+
+  .chatbot-header {
+    background: var(--color-primary);
+    color: white;
+    padding: 15px;
+    border-top-left-radius: 10px;
+    border-top-right-radius: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .chatbot-header h4 {
+    margin: 0;
+  }
+
+  .chatbot-close {
+    cursor: pointer;
+    font-size: 1.2em;
+    background: none;
+    border: none;
+    color: white;
+  }
+
+  .chatbot-messages {
+    flex: 1;
+    padding: 15px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  
+  .chat-message {
+      padding: 10px 15px;
+      border-radius: 15px;
+      max-width: 80%;
+      word-wrap: break-word;
+      white-space: pre-wrap; /* To respect newlines in the text */
+  }
+
+  .bot-message {
+      background: #f1f1f1;
+      color: var(--color-dark);
+      align-self: flex-start;
+      border-bottom-left-radius: 2px;
+  }
+
+  .user-message {
+      background: var(--color-primary);
+      color: white;
+      align-self: flex-end;
+      border-bottom-right-radius: 2px;
+  }
+
+  .chatbot-options {
+    padding: 10px 15px;
+    border-top: 1px solid var(--color-border);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .chat-option-btn {
+      background-color: #e7e7e7;
+      border: 1px solid #ccc;
+      border-radius: 15px;
+      padding: 8px 12px;
+      font-size: 0.9em;
+      cursor: pointer;
+      transition: background-color 0.2s;
+  }
+
+  .chat-option-btn:hover {
+      background-color: #dcdcdc;
+  }
+  /* END: --- NEW CHATBOT STYLES --- */
+
+  @media (max-width: 768px) {
+    .stats-grid, .action-grid {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .stats-grid, .action-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .activity-item {
+      flex-direction: column;
+    }
+
+    .activity-item i {
+      margin-bottom: 10px;
+    }
+
+    .chatbot-widget {
+        width: 90%;
+        bottom: 10px;
+        right: 10px;
+    }
+  }
+</style>
+{% endblock %} 
+
+{% block content %}
+<div class="content-card">
+  <div class="welcome-section">
+    <div class="live-clock">
+      <div class="date-display" id="current-date">{{ selected_date_str }}</div>
+      <div class="time-display" id="current-time">--:--:-- IST</div>
+    </div>
+    <h1>
+      <i class="fas fa-tachometer-alt"></i> Welcome, {{ current_user.username
+      }}!
+    </h1>
+    <p class="role-display">
+      <i class="fas fa-user-tag"></i> Your Role:
+      <span class="badge badge-primary">{{ current_user.role }}</span>
+    </p>
+  </div>
+
+  {% if current_user.role in ['Admin', 'HR'] %}
+  <div class="date-selector" style="margin-bottom: 20px; text-align: center;">
+      <form method="GET" style="display: inline-block;">
+          <label for="selected_date" style="margin-right: 10px; font-weight: bold;">Select Date for Attendance:</label>
+          <input type="date" id="selected_date" name="selected_date" value="{{ selected_date_str }}" style="padding: 8px; border: 1px solid #ccc; border-radius: 4px;">
+          <button type="submit" class="btn btn-primary" style="margin-left: 10px;">Update</button>
+      </form>
+  </div>
+  <div class="stats-grid">
+      <div class="stat-card"><h3><i class="fas fa-users"></i> Total Employees</h3><p>{{ employee_count }}</p></div>
+      <div class="stat-card" style="border-left-color: var(--color-warning);"><h3><i class="fas fa-clock"></i> Present on {{ selected_date_str }}</h3><p>{{ attendance_count|default(0) }}</p></div>
+      <div class="stat-card" style="border-left-color: var(--color-danger);"><h3><i class="fas fa-calendar-alt"></i> All Pending Leaves</h3><p class="pending">{{ leave_pending }}</p></div>
+      <div class="stat-card" style="border-left-color: var(--color-success);"><h3><i class="fas fa-check-circle"></i> Active Projects</h3><p>{{ active_projects|default(0) }}</p></div>
+  </div>
+
+  <div class="quick-actions">
+    <h2><i class="fas fa-bolt"></i> Quick Actions</h2>
+    <div class="action-grid">
+      <a href="{{ url_for('payroll') }}" class="action-card">
+        <i class="fas fa-wallet"></i><span>Payroll</span>
+      </a>
+      <a href="{{ url_for('queries') }}" class="action-card">
+        <i class="fas fa-comments"></i><span>Queries</span>
+      </a>
+      <a href="{{ url_for('reports') }}" class="action-card">
+        <i class="fas fa-file-alt"></i><span>Reports</span>
+      </a>
+    </div>
+  </div>
+  
+  {% else %}
+  <div class="stats-grid">
+      <div class="stat-card" style="border-left-color: var(--color-danger);">
+          <h3><i class="fas fa-calendar-alt"></i> My Pending Leaves</h3>
+          <p>{{ my_pending_leaves }}</p>
+      </div>
+      <div class="stat-card" style="border-left-color: var(--color-success);">
+          <h3><i class="fas fa-calendar-check"></i> My Approved Leaves</h3>
+          <p>{{ my_approved_leaves }}</p>
+      </div>
+      <div class="stat-card" style="border-left-color: #9b59b6;">
+          <h3><i class="fas fa-tasks"></i> My Projects</h3>
+          <p>{{ my_projects }}</p>
+      </div>
+  </div>
+
+  <div class="quick-actions">
+    <h2><i class="fas fa-bolt"></i> Quick Actions</h2>
+    <div class="action-grid">
+      <a href="{{ url_for('queries') }}" class="action-card">
+        <i class="fas fa-comments"></i><span>Queries</span>
+      </a>
+      <a href="#" id="open-chatbot-btn-employee" class="action-card">
+        <i class="fas fa-headset"></i><span>Help Desk</span>
+      </a>
+    </div>
+  </div>
+  {% endif %}
+
+  <div class="recent-activity">
+    <h2><i class="fas fa-history"></i> Daily Activity Log ({{ selected_date_str }})</h2>
+    {% if recent_activities %}
+    <div class="chat-container">
+      {% for activity in recent_activities %}
+      <div class="activity-message {{ 'admin' if activity.type == 'attendance' else 'employee' }}">
+        <div class="activity-bubble">
+          <div class="activity-content">
+            <p class="activity-text">{{ activity.text }}</p>
+          </div>
+          <div class="activity-meta">
+            <strong>{% if activity.type == 'attendance' %}System{% else %}Query{% endif %}</strong>
+            - {{ activity.time.strftime('%d %b, %I:%M %p') if activity.time else 'N/A' }}
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <i class="fas fa-inbox"></i>
+      <p>No activity recorded for {{ selected_date_str }}</p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<div class="chatbot-widget" id="chatbot-widget">
+  <div class="chatbot-header">
+    <h4><i class="fas fa-headset"></i> HR Helpdesk</h4>
+    <button class="chatbot-close" id="chatbot-close-btn">&times;</button>
+  </div>
+  <div class="chatbot-messages" id="chatbot-messages">
+    </div>
+  <div class="chatbot-options" id="chatbot-options">
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function updateClock() {
+  const now = new Date();
+  const istTime = new Date(now.toLocaleString("en-US", {timeZone: "Asia/Kolkata"}));
+
+  const dateElement = document.getElementById('current-date');
+  const timeElement = document.getElementById('current-time');
+
+  const dateStr = istTime.toLocaleDateString('en-IN', {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric'
+  });
+
+  const timeStr = istTime.toLocaleTimeString('en-IN', {
+    hour12: true,
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit'
+  }) + ' IST';
+
+  if (dateElement) dateElement.textContent = dateStr;
+  if (timeElement) timeElement.textContent = timeStr;
+}
+
+// Update clock immediately and then every second
+updateClock();
+setInterval(updateClock, 1000);
+
+document.addEventListener("DOMContentLoaded", function () {
+  const chatbotWidget = document.getElementById("chatbot-widget");
+  const openChatbotBtnAdmin = document.getElementById("open-chatbot-btn"); // This will be null for Admin, which is fine
+  const openChatbotBtnEmployee = document.getElementById("open-chatbot-btn-employee"); 
+  const closeChatbotBtn = document.getElementById("chatbot-close-btn");
+  const messagesContainer = document.getElementById("chatbot-messages");
+  const optionsContainer = document.getElementById("chatbot-options");
+
+  const urlParams = new URLSearchParams(window.location.search);
+  if (urlParams.get('open_chat') === 'true') {
+    if (openChatbotBtnAdmin) {
+      openChatbotBtnAdmin.click();
+    } else if (openChatbotBtnEmployee) {
+      openChatbotBtnEmployee.click();
+    }
+  }
+
+  const chatFlow = {
+    start: {
+      message: "Hello! I'm your HR assistant for Dev Creations and Solutions. How can I help you?",
+      options: {
+        leave_policy: "Can you explain the leave policy?",
+        hr_contact: "How can I contact HR for leave?",
+        web_dev: "Tell me about web development services.",
+        about_dcs: "About DCS?",
+        salary: "When is salary credited?",
+      },
+    },
+    leave_policy: {
+      message: `Here are the details of the intern leave policy:\n- One (1) day of leave is permitted per month.\n- You must provide prior intimation at least one day in advance via email.\n- For leave exceeding two (2) days, you must continue working online (this is allowed only in case of an emergency).\n- Absence for more than two (2) days without informing will result in strict action or removal from the company.`, // Added \n for formatting
+      options: { back: "Go Back" },
+    },
+    hr_contact: {
+      message: `For any information, permissions, or leave requests, you must inform the HR or General Manager first. You should send an email for prior intimation of leave.\n\nContact Details:\nEmail: info@devcreationsblr.com\nPhone: +91 73378 40612`, // Added \n for formatting
+      options: { back: "Go Back" },
+    },
+    web_dev: {
+      message: "Dev Creations and Solutions provides a range of technology solutions. For specific details about our web development services, please contact us directly at info@devcreationsblr.com.",
+      options: { back: "Go Back" },
+    },
+    about_dcs: {
+      message: "DCS stands for Dev Creations and Solutions, a company providing professional solutions. For more information, please refer to our official communications or contact the management.",
+      options: { back: "Go Back" },
+    },
+    salary: {
+        message: "Salary will be credited on the 10th of every month. For more information, please contact the HR or General Manager for payroll-related queries.", // Corrected typo and grammar
+        options: { back: "Go Back" },
+    },
+  };
+
+  function addMessage(text, sender) {
+    const messageDiv = document.createElement("div");
+    messageDiv.className = `chat-message ${sender}-message`;
+    messageDiv.textContent = text;
+    messagesContainer.appendChild(messageDiv);
+    messagesContainer.scrollTop = messagesContainer.scrollHeight;
+  }
+  
+  function showOptions(options) {
+      optionsContainer.innerHTML = ''; 
+      for (const key in options) {
+          const button = document.createElement('button');
+          button.className = 'chat-option-btn';
+          button.textContent = options[key];
+          button.dataset.next = key; // Use the key as the data attribute
+          optionsContainer.appendChild(button);
+      }
+  }
+
+  // **** THIS IS THE MODIFIED CLICK HANDLER ****
+  optionsContainer.addEventListener('click', function(e) {
+      if (e.target.classList.contains('chat-option-btn')) {
+          const nextNodeKey = e.target.dataset.next;
+          const userText = e.target.textContent; 
+          addMessage(userText, 'user');
+
+          // *** START DEBUG LOGS ***
+          console.log("Clicked option. nextNodeKey:", nextNodeKey); 
+          // *** END DEBUG LOGS ***
+
+          const targetNodeKey = (nextNodeKey === 'back') ? 'start' : nextNodeKey;
+
+          // *** START DEBUG LOGS ***
+          console.log("Target node key:", targetNodeKey);
+          // *** END DEBUG LOGS ***
+
+          setTimeout(() => {
+              const node = chatFlow[targetNodeKey];
+
+              // *** START DEBUG LOGS ***
+              console.log("Node data found:", node); 
+              // *** END DEBUG LOGS ***
+
+              // Check if node exists AND has the expected properties before trying to use it
+              if (node && typeof node.message === 'string' && typeof node.options === 'object') {
+                  addMessage(node.message, 'bot');
+                  showOptions(node.options);
+              } else {
+                  // *** START DEBUG LOGS ***
+                  console.error("Error: Could not find valid node data for key:", targetNodeKey, "Actual data found:", node);
+                  // Add a message to the chat indicating an error
+                  addMessage("Sorry, I encountered an issue finding a response for that.", 'bot');
+                  // Optionally show the starting options again
+                  // showOptions(chatFlow.start.options); 
+                  // *** END DEBUG LOGS ***
+              }
+          }, 400); // Simulate bot thinking
+      }
+  });
+  // **** END OF MODIFIED CLICK HANDLER ****
+
+
+  function openChat(e) {
+      e.preventDefault(); 
+      chatbotWidget.style.display = "flex";
+      
+      messagesContainer.innerHTML = '';
+      const startNode = chatFlow.start;
+      addMessage(startNode.message, 'bot');
+      showOptions(startNode.options);
+  }
+
+  if (openChatbotBtnAdmin) {
+    openChatbotBtnAdmin.addEventListener("click", openChat);
+  }
+
+  if (openChatbotBtnEmployee) {
+    openChatbotBtnEmployee.addEventListener("click", openChat);
+  }
+
+  closeChatbotBtn.addEventListener("click", function () {
+    chatbotWidget.style.display = "none";
+  });
+});
+</script>
+{% endblock %}

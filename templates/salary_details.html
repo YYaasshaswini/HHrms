@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+
+{% block head %}
+<style>
+    /* Add specific styles for this page if needed */
+    .details-grid {
+        display: inline-grid;
+        grid-template-columns: auto auto;
+        gap: 15px 25px;
+        text-align: left;
+        margin-top: 20px;
+        font-size: 1.1em;
+    }
+    .details-grid strong {
+        background: var(--color-dark);
+        color: white; /* Changed color for better contrast */
+        padding: 8px 12px;
+        border-radius: 4px;
+        text-align: right; /* Align labels right */
+    }
+    .details-grid span {
+        padding: 8px 0;
+        display: flex; /* Helps align badge vertically */
+        align-items: center;
+    }
+    .data-table { /* Reuse existing table style */
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 20px;
+    }
+    .data-table th, .data-table td {
+        border: 1px solid var(--color-border);
+        padding: 12px;
+        text-align: left;
+    }
+    .data-table th {
+        background: var(--gradient-dark);
+        color: white;
+    }
+    .data-table tr:nth-child(even) {
+        background-color: #f9f9f9;
+    }
+    /* Ensure badge style is defined if not already global in base.html */
+    .badge {
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-size: 0.85em;
+        font-weight: 500;
+        color: white; /* Default color if needed */
+        /* background: var(--color-medium-grey); Re-add if needed */
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="content-card">
+    <h1>Salary Details for {{ employee.full_name }}</h1>
+
+    <div class="details-grid">
+        <strong>Name:</strong>
+        <span>{{ employee.full_name }}</span>
+
+        <strong>Designation:</strong>
+        <span>{{ employee.designation }}</span>
+
+        <strong>Department:</strong>
+        <span>{{ employee.department }}</span>
+
+        <strong>Base Salary:</strong>
+        {# --- THIS IS THE FIX --- #}
+        <span>
+        {% if employee.salary is not none %}
+            ${{ "%.2f"|format(employee.salary) }} per month
+        {% else %}
+            N/A {# Display N/A if salary is not set #}
+        {% endif %}
+    </span>
+        {# --- END OF FIX --- #}
+
+        <strong>Status for Current Month:</strong>
+        <span>
+            {# Use the status passed from the Python route #}
+            <span class="badge" style="background: {{ 'var(--color-success)' if current_month_status == 'Paid' else 'var(--color-warning)' }}; color: white;">
+                {{ current_month_status }} {# This comes from your Python route #}
+            </span>
+        </span>
+    </div>
+
+    <hr style="margin: 30px 0;">
+
+    <h2>Payroll History</h2>
+    {% if payroll_history %}
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Month</th>
+                    <th>Year</th>
+                    <th>Amount Paid</th>
+                    <th>Status</th>
+                    <th>Date Paid</th>
+                </tr>
+            </thead>
+            <tbody>
+                {# Loop through actual payroll history records here when you implement it #}
+                {% for record in payroll_history %}
+                <tr>
+                    <td>{{ record.month_name }}</td> {# Example: Assuming record has month_name #}
+                    <td>{{ record.year }}</td>      {# Example: Assuming record has year #}
+                    <td>${{ "%.2f"|format(record.amount) }}</td> {# Example #}
+                    <td>{{ record.status }}</td>    {# Example #}
+                    <td>{{ record.paid_date.strftime('%Y-%m-%d') if record.paid_date else 'N/A' }}</td> {# Example #}
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p><em>No payroll history found for this employee. Payroll history feature is under development.</em></p>
+    {% endif %}
+
+</div>
+{% endblock %}

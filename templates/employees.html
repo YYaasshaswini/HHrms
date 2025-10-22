@@ -1,0 +1,193 @@
+{% extends "base.html" %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block head %}
+<style>
+    /* --- STYLES FOR THE LIST VIEW --- */
+    .page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 10px; }
+    .btn-add { background: var(--color-success); color: rgb(249, 246, 246); text-decoration: none; padding: 10px 20px; border-radius: 5px; font-weight: bold; transition: background 0.2s; }
+    .btn-add:hover { background: #2ecc71; }
+    .data-table { width: 100%; border-collapse: collapse; }
+    .data-table th, .data-table td { border-bottom: 1px solid var(--color-border); padding: 12px; text-align: left; vertical-align: middle; }
+    .data-table th { background: #f8f9fa; font-size: 0.9em; text-transform: uppercase; color: black; }
+    .data-table tr:hover { background: #f1f1f1; }
+    .profile-img { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; }
+    .action-btns { display: flex; gap: 5px; align-items: center; }
+    .btn-action { text-decoration: none; color: white; padding: 5px 10px; border-radius: 4px; font-size: 0.9em; }
+
+    /* Style for button elements to match link elements */
+    button.btn-action {
+        border: none;
+        font-family: inherit;
+        cursor: pointer;
+    }
+
+    .btn-view { background: #3498db; } .btn-edit { background: var(--color-success); }
+    .btn-salary { background: var(--color-primary); }
+    .btn-delete { background: var(--color-danger); }
+
+    /* --- STYLES FOR THE ADD/EDIT FORM --- */
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
+    .form-group label { display: block; margin-bottom: 5px; font-weight: 600; }
+    .form-group input, .form-group select { width: 100%; padding: 10px; border: 1px solid var(--color-border); border-radius: 4px; font-size: 1em; }
+    .btn-submit { background: var(--color-primary); color: white; border: none; padding: 12px 25px; font-size: 1.1em; border-radius: 5px; cursor: pointer; margin-top: 20px; transition: background 0.2s; }
+    .btn-submit:hover { background: var(--color-secondary); }
+
+    /* --- STYLES FOR THE VIEW DETAILS PAGE --- */
+    .details-container { text-align: center; }
+    .profile-pic-large { width: 150px; height: 150px; border-radius: 50%; object-fit: cover; margin-bottom: 20px; border: 5px solid rgb(17, 16, 16); box-shadow: var(--shadow-md); }
+    .details-grid { display: inline-grid; grid-template-columns: auto auto; gap: 15px 25px; text-align: left; margin-top: 20px; font-size: 1.1em; }
+    .details-grid strong { background: var(--color-dark); color: white; padding: 8px 12px; border-radius: 4px; text-align: right;} /* Adjusted text color and alignment */
+    .details-grid span { padding: 8px 0; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="content-card">
+
+    {# --- VIEW 1: LIST ALL EMPLOYEES --- #}
+    {% if action == 'list' %}
+    <div class="page-header">
+        <h1 style="color: black;">Manage Employees</h1>
+        <a href="{{ url_for('add_employee') }}" class="btn-add"><i class="fas fa-plus"></i> Add New Employee</a>
+    </div>
+    <table class="data-table">
+        <thead>
+            <tr><th>S No</th><th>Image</th><th>Name</th><th>Employee ID</th><th>DOB</th><th>Department</th><th>Action</th></tr>
+        </thead>
+        <tbody>
+            {% for employee in employees %}
+            <tr>
+                <td>{{ loop.index }}</td>
+                <td><img src="{{ url_for('static', filename='profile_pics/' + employee.image_file) }}" alt="Profile" class="profile-img"></td>
+                <td style="color: black;">{{ employee.full_name }}</td>
+                <td style="color: black;">{{ employee.employee_id_str }}</td>
+                <td>{{ employee.dob.strftime('%m/%d/%Y') if employee.dob else 'N/A' }}</td>
+                <td>{{ employee.department }}</td>
+                <td>
+                    <div class="action-btns">
+                        <a href="{{ url_for('view_employee', employee_id=employee.id) }}" class="btn-action btn-view">View</a>
+                        <a href="{{ url_for('edit_employee', employee_id=employee.id) }}" class="btn-action btn-edit">Edit</a>
+                        <a href="{{ url_for('salary_details', employee_id=employee.id) }}" class="btn-action btn-salary">Salary</a>
+                        <form action="{{ url_for('delete_employee', employee_id=employee.id) }}" method="POST" style="display: inline-block; margin: 0;" onsubmit="return confirm('Are you sure you want to delete this employee? This action cannot be undone.');">
+                            <button type="submit" class="btn-action btn-delete">Delete</button>
+                        </form>
+                    </div>
+                </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="7" style="text-align: center; padding: 20px;">No employees found.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% endif %}
+
+
+    {# --- VIEW 2: ADD A NEW EMPLOYEE --- #}
+    {% if action == 'add' %}
+    <h1>Add New Employee</h1>
+    <form method="POST" action="{{ url_for('add_employee') }}" enctype="multipart/form-data">
+        <div class="form-grid">
+            <div class="form-group"><label for="first_name">First Name</label><input type="text" id="first_name" name="first_name" value="{{ form_data.first_name if form_data else '' }}" required></div>
+            <div class="form-group"><label for="last_name">Last Name</label><input type="text" id="last_name" name="last_name" value="{{ form_data.last_name if form_data else '' }}" required></div>
+            <div class="form-group"><label for="email">Email (will be username)</label><input type="email" id="email" name="email" value="{{ form_data.email if form_data else '' }}" required></div>
+            <div class="form-group"><label for="dob">Date of Birth</label><input type="date" id="dob" name="dob" value="{{ form_data.dob if form_data else '' }}" required></div>
+            <div class="form-group"><label for="joining_date">Joining Date</label><input type="date" id="joining_date" name="joining_date" value="{{ form_data.joining_date if form_data else '' }}" required></div>
+            <div class="form-group"><label for="gender">Gender</label><select id="gender" name="gender" required><option value="">Select Gender</option><option value="Male" {% if form_data and form_data.gender == 'Male' %}selected{% endif %}>Male</option><option value="Female" {% if form_data and form_data.gender == 'Female' %}selected{% endif %}>Female</option></select></div>
+            <div class="form-group"><label for="marital_status">Marital Status</label><select id="marital_status" name="marital_status" required><option value="">Select Status</option><option value="Single" {% if form_data and form_data.marital_status == 'Single' %}selected{% endif %}>Single</option><option value="Married" {% if form_data and form_data.marital_status == 'Married' %}selected{% endif %}>Married</option></select></div>
+            <div class="form-group"><label for="department">Department</label><input type="text" id="department" name="department" value="{{ form_data.department if form_data else '' }}" required></div>
+            <div class="form-group"><label for="designation">Designation</label><input type="text" id="designation" name="designation" value="{{ form_data.designation if form_data else '' }}" required></div>
+            <div class="form-group"><label for="salary">Salary (per month)</label><input type="number" step="0.01" id="salary" name="salary" value="{{ form_data.salary if form_data else '' }}" required></div>
+            <div class="form-group"><label for="employee_id_str">Employee ID</label><input type="text" id="employee_id_str" name="employee_id_str" value="{{ form_data.employee_id_str if form_data else '' }}" required></div>
+            <div class="form-group"><label for="password">Password</label><input type="password" id="password" name="password" required></div>
+            <div class="form-group"><label for="resume">Resume</label><input type="file" id="resume" name="resume" accept=".pdf,.doc,.docx"></div>
+            <div class="form-group"><label for="image">Profile Picture</label><input type="file" id="image" name="image" accept="image/png, image/jpeg"></div>
+        </div>
+        <button type="submit" class="btn-submit">Add Employee</button>
+    </form>
+    {% endif %}
+
+
+    {# --- VIEW 3: VIEW A SINGLE EMPLOYEE'S DETAILS --- #}
+    {% if action == 'view' %}
+    <div class="details-container">
+        <h1>Employee Details</h1>
+        <img src="{{ url_for('static', filename='profile_pics/' + employee.image_file) }}" alt="Profile Picture" class="profile-pic-large">
+        <div class="details-grid">
+             <strong style="color: black;">Name:</strong> <span style="color: black;">{{ employee.full_name }}</span>
+             <strong style="color: black;">Employee ID:</strong> <span style="color: black;">{{ employee.employee_id_str }}</span>
+             <strong style="color: black;">Date of Birth:</strong> <span style="color: black;">{{ employee.dob.strftime('%B %d, %Y') if employee.dob else 'N/A' }}</span>
+             <strong style="color: black;">Joining Date:</strong> <span style="color: black;">{{ employee.joining_date.strftime('%B %d, %Y') if employee.joining_date else 'N/A' }}</span>
+             <strong style="color: black;">Gender:</strong> <span style="color: black;">{{ employee.gender }}</span>
+             <strong style="color: black;">Department:</strong> <span style="color: black;">{{ employee.department }}</span>
+             <strong style="color: black;">Marital Status:</strong> <span style="color: black;">{{ employee.marital_status }}</span>
+             {% if employee.resume_file %}
+             <strong style="color: black;">Resume:</strong> <span style="color: black;"><a href="{{ url_for('download_resume', employee_id=employee.id) }}" style="color: blue;">Download Resume</a></span>
+             {% else %}
+             <strong style="color: black;">Resume:</strong> <span style="color: black;">Not uploaded</span>
+             {% endif %}
+         </div>
+    </div>
+    {% endif %}
+
+
+    {# --- VIEW 4: EDIT AN EXISTING EMPLOYEE --- #}
+    {% if action == 'edit' %}
+    <h1>Edit Employee: {{ employee.full_name }}</h1>
+
+    <form method="POST" action="{{ url_for('edit_employee', employee_id=employee.id) }}" enctype="multipart/form-data">
+        <div class="form-grid">
+
+            <div class="form-group"><label for="first_name">First Name</label><input type="text" id="first_name" name="first_name" value="{{ employee.first_name }}" required></div>
+            <div class="form-group"><label for="last_name">Last Name</label><input type="text" id="last_name" name="last_name" value="{{ employee.last_name }}" required></div>
+            <div class="form-group"><label for="email">Email (username)</label><input type="email" id="email" name="email" value="{{ employee.email }}" required></div>
+
+            {# --- NEW PASSWORD FIELD ADDED --- #}
+            <div class="form-group">
+                <label for="new_password">New Password (leave blank to keep current)</label>
+                <input type="password" id="new_password" name="new_password" placeholder="Enter new password only if changing">
+            </div>
+            {# --- END NEW PASSWORD FIELD --- #}
+
+            <div class="form-group"><label for="dob">Date of Birth</label><input type="date" id="dob" name="dob" value="{{ employee.dob.strftime('%Y-%m-%d') if employee.dob else '' }}" required></div>
+            <div class="form-group"><label for="joining_date">Joining Date</label><input type="date" id="joining_date" name="joining_date" value="{{ employee.joining_date.strftime('%Y-%m-%d') if employee.joining_date else '' }}" required></div>
+
+            <div class="form-group"><label for="gender">Gender</label>
+                <select id="gender" name="gender" required>
+                    <option value="Male" {% if employee.gender == 'Male' %}selected{% endif %}>Male</option>
+                    <option value="Female" {% if employee.gender == 'Female' %}selected{% endif %}>Female</option>
+                </select>
+            </div>
+
+            <div class="form-group"><label for="marital_status">Marital Status</label>
+                <select id="marital_status" name="marital_status" required>
+                    <option value="Single" {% if employee.marital_status == 'Single' %}selected{% endif %}>Single</option>
+                    <option value="Married" {% if employee.marital_status == 'Married' %}selected{% endif %}>Married</option>
+                </select>
+            </div>
+
+            <div class="form-group"><label for="department">Department</label><input type="text" id="department" name="department" value="{{ employee.department }}" required></div>
+            <div class="form-group"><label for="designation">Designation</label><input type="text" id="designation" name="designation" value="{{ employee.designation }}" required></div>
+            {# Corrected salary value pre-fill to handle None #}
+            <div class="form-group"><label for="salary">Salary (per month)</label><input type="number" step="0.01" id="salary" name="salary" value="{{ employee.salary if employee.salary is not none else '' }}" required></div>
+            <div class="form-group"><label for="employee_id_str">Employee ID</label><input type="text" id="employee_id_str" name="employee_id_str" value="{{ employee.employee_id_str }}" required></div>
+
+            {# Corrected class typo #}
+            <div class="form-group">
+                <label for="resume">Update Resume (Optional)</label>
+                <p>Current: {{ employee.resume_file if employee.resume_file else 'None' }}</p>
+                <input type="file" id="resume" name="resume" accept=".pdf,.doc,.docx">
+            </div>
+            <div class="form-group">
+                <label for="image">Update Profile Picture (Optional)</label>
+                <p>Current: {{ employee.image_file }}</p>
+                <input type="file" id="image" name="image" accept="image/png, image/jpeg">
+            </div>
+        </div>
+        <button type="submit" class="btn-submit">Update Employee</button>
+    </form>
+    {% endif %}
+
+</div>
+{% endblock %}

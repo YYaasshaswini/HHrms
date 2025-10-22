@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+
+{% block head %}
+{{ super() }}
+<style>
+    .chat-container {
+        display: flex;
+        flex-direction: column;
+        padding: 10px;
+    }
+    .chat-message {
+        display: flex;
+        margin-bottom: 15px;
+    }
+    .chat-message.self {
+        justify-content: flex-end;
+    }
+    .chat-message.other {
+        justify-content: flex-start;
+    }
+    .chat-bubble {
+        max-width: 70%;
+        padding: 10px 15px;
+        border-radius: 15px;
+        position: relative;
+    }
+    .chat-message.self .chat-bubble {
+        background-color: var(--color-primary); /* Your theme's primary color */
+        color: white;
+        border-bottom-right-radius: 0;
+    }
+    .chat-message.other .chat-bubble {
+        background-color: #f1f1f1; /* A light grey */
+        color: #333;
+        border-bottom-left-radius: 0;
+    }
+    .chat-meta {
+        font-size: 0.8rem;
+        color: #777;
+        margin-top: 5px;
+    }
+    .chat-message.self .chat-meta {
+        text-align: right;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="content-card">
+    <div class="page-header">
+        <div class="row">
+            <div class="col-sm-12">
+                <h3 class="page-title">Query Details</h3>
+                <span style="background-color: orange; color: black; padding: 5px 10px; border: 2px solid black; margin-right: 5px; display: inline-block;">Dashboard</span>
+                <span style="background-color: orange; color: black; padding: 5px 10px; border: 2px solid black; margin-right: 5px; display: inline-block;">Back</span>
+                <span style="background-color: orange; color: black; padding: 5px 10px; border: 2px solid black; display: inline-block;">View Query</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <div class="row align-items-center">
+                        <div class="col">
+                            <h4 class="card-title mb-0" style="background-color: yellow; color: black; padding: 10px; border: 2px solid black;">Subject: {{ query.subject }}</h4>
+                            <p class="mb-0 text-muted">Submitted by: {{ query.employee.full_name }} on {{ query.created_at.strftime('%d %b %Y') }}</p>
+                        </div>
+                        <div class="col-auto">
+                            {% if query.status == 'Open' %}
+                                <span class="badge badge-danger">Open</span>
+                            {% elif query.status == 'In Progress' %}
+                                <span class="badge badge-warning">In Progress</span>
+                            {% elif query.status == 'Closed' %}
+                                <span class="badge badge-success">Closed</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="chat-container">
+                        {% for reply in query.replies %}
+                            <div class="chat-message {{ 'self' if reply.user_id == current_user.id else 'other' }}">
+                                <div class="chat-bubble">
+                                    <div class="chat-content">
+                                        <p>{{ reply.message | nl2br }}</p> </div>
+                                    <div class="chat-meta">
+                                        <strong>{% if reply.author.role in ['Admin', 'HR'] %}HR/Admin{% elif reply.author.employee %}{{ reply.author.employee.first_name }}{% else %}Unknown{% endif %}</strong>
+                                        - {{ reply.created_at.strftime('%d %b, %I:%M %p') }}
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                
+                {% if query.status != 'Closed' %}
+                <div class="card-footer">
+                    <form action="{{ url_for('view_query', query_id=query.id) }}" method="POST">
+                        <div class="form-group">
+                            <label>Send a Reply</label>
+                            <textarea rows="4" class="form-control" name="message" placeholder="Type your message..." required></textarea>
+                        </div>
+                        <div class="text-right">
+                            <button type="submit" class="btn btn-primary">Send Reply</button>
+                        </div>
+                    </form>
+                </div>
+                {% else %}
+                <div class="card-footer text-center">
+                    <p class="text-muted mb-0">This query is closed. To re-open, please contact HR or submit a new query.</p>
+                    {% if current_user.role in ['Admin', 'HR'] %}
+                    <p class="text-muted mb-0">(Admin: You can re-open this using the status dropdown above.)</p>
+                    {% endif %}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{{ super() }}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    // Auto-scroll to bottom of chat when page loads
+    const chatContainer = document.querySelector('.chat-container');
+    if (chatContainer) {
+        chatContainer.scrollTop = chatContainer.scrollHeight;
+    }
+
+    // Auto-focus on textarea when page loads (if not closed)
+    const textarea = document.querySelector('textarea[name="message"]');
+    if (textarea && !textarea.closest('.card').querySelector('.text-muted')) {
+        textarea.focus();
+    }
+});
+</script>
+{% endblock %}

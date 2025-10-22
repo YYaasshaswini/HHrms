@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HRMS - {% block title %}{% endblock %}</title>
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <link rel="icon" type="image/x-icon" href="{{ url_for('static', filename='favicon.ico') }}">
+    <style>
+    :root {
+        --color-primary: #f39c12; --color-secondary: #e67e22; --color-dark: #34495e; --color-medium-grey: #7f8c8d; --color-light-bg: #ecf0f1; --color-border: #bdc3c7; --color-success: #27ae60; --color-danger: #c0392b;
+        --gradient-primary: linear-gradient(135deg, #f5b041 0%, #f39c12 100%); --gradient-dark: linear-gradient(135deg, #4a637b 0%, #34495e 100%); --gradient-danger: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%); --gradient-success: linear-gradient(135deg, #2ecc71 0%, #27ae60 100%);
+        --shadow-sm: 0 2px 4px rgba(0,0,0,0.08); --shadow-md: 0 4px 8px rgba(0,0,0,0.1); --shadow-lg: 0 8px 16px rgba(0,0,0,0.12);
+    }
+    body { font-family: Arial, sans-serif; background: var(--color-light-bg); color: var(--color-dark); margin: 0; min-height: 100vh; display: flex; flex-direction: column; }
+    main { flex: 1; }
+    .container { padding: 20px; max-width: 1200px; margin: 20px auto; background: white; border-radius: 8px; box-shadow: var(--shadow-md); }
+    h1, h2 { color: var(--color-dark); border-bottom: 2px solid var(--color-border); padding-bottom: 10px; margin-top: 0; }
+
+    /* --- NAVBAR (HEADER) --- */
+    .navbar {
+        background-color: #555555; /* Gray color */
+        color: white;
+        padding: 10px 30px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 20px;
+    }
+    .navbar .logo img {
+        height: 65px; /* Increased logo size */
+        width: 150px;
+    }
+    .navbar .nav-links { display: flex; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
+    .navbar .navbar-date { color: var(--color-light-bg); margin-left: 20px; font-weight: 500; display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
+    .navbar .nav-links a { color: var(--color-light-bg); text-decoration: none; margin-left: 20px; padding: 5px 10px; transition: color 0.3s; }
+    .navbar .nav-links a:hover { color: var(--color-primary); }
+    .navbar .btn-logout { color: white !important; background-color: var(--color-secondary); border-radius: 20px; white-space: nowrap; }
+
+    .form-group { margin-bottom: 15px; } .form-group label { display: block; margin-bottom: 5px; font-weight: 600; }
+    .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; }
+    .btn { padding: 10px 15px; border: none; border-radius: 4px; cursor: pointer; text-decoration: none; display: inline-block; transition: all 0.3s ease; color: white !important; font-weight: bold; }
+    .btn-primary { background: var(--gradient-primary); } .btn-success { background: var(--gradient-success); } .btn-danger { background: var(--gradient-danger); }
+    .btn:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+    .alert { padding: 15px; margin-bottom: 20px; border-radius: 4px; font-weight: bold; } .alert-success { background-color: #d4edda; color: #155724; } .alert-danger { background-color: #f8d7da; color: #721c24; } .alert-info { background-color: #d1ecf1; color: #0c5460; }
+    .data-table { width: 100%; border-collapse: collapse; margin-top: 20px; } .data-table th, .data-table td { border: 1px solid var(--color-border); padding: 12px; text-align: left; } .data-table th { background: var(--gradient-dark); color: white; } .data-table tr:nth-child(even) { background-color: #f9f9f9; }
+
+    /* --- FOOTER --- */
+    .footer {
+        background: #555555; /* Gray color */
+        color: var(--color-light-bg);
+        padding: 20px;
+        text-align: center;
+    }
+    .footer .container { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; background: none; box-shadow: none; border: none; padding: 0; }
+    .footer p { margin: 0; } .footer .user-info { display: flex; align-items: center; gap: 10px; }
+    .badge { padding: 4px 12px; border-radius: 20px; font-size: 0.85em; font-weight: 500; color: white; background: var(--color-medium-grey); }
+    .badge-primary { background: var(--gradient-primary); }
+    </style>
+    {% block head %}{% endblock %}
+</head>
+<body>
+    {% if current_user.is_authenticated %}
+    <header>
+        <nav class="navbar">
+            <div class="logo">
+                <a href="{{ url_for('dashboard') }}">
+                    <img src="{{ url_for('static', filename='logo.jpg') }}" alt="HRMS Logo">
+                </a>
+            </div>
+            <div class="nav-links">
+                <a href="{{ url_for('dashboard') }}"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+                {% if current_user.role in ['Admin', 'HR'] %}
+                <a href="{{ url_for('employee_management') }}"><i class="fas fa-users"></i> Employees</a>
+                {% endif %}
+                <a href="{{ url_for('attendance') }}"><i class="fas fa-clock"></i> Attendance</a>
+                <a href="{{ url_for('leave_management') }}"><i class="fas fa-calendar-alt"></i> Leave</a>
+                <a href="{{ url_for('queries') }}"><i class="fas fa-comments"></i> Queries</a>
+                {% if current_user.role in ['Admin', 'HR'] %}
+                <a href="{{ url_for('recruitment') }}"><i class="fas fa-user-plus"></i> Recruitment</a>
+                {% endif %}
+                <span class="navbar-date">
+                    <i class="fas fa-calendar-day"></i>
+                    <span>{{ current_date.strftime('%A, %B %d') }}</span>
+                </span>
+                <a href="{{ url_for('logout') }}" class="btn-logout">
+                    <i class="fas fa-sign-out-alt"></i> Logout ({{ current_user.username }})
+                </a>
+            </div>
+        </nav>
+    </header>
+    {% endif %}
+
+    <main>
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="flash-messages container" style="margin-top: 20px;">
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category }}">
+                            <i class="fas fa-{% if category == 'success' %}check-circle{% elif category == 'danger' %}exclamation-circle{% else %}info-circle{% endif %}"></i>
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    {% if current_user.is_authenticated %}
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2025 Dev Creations And Solutions</p>
+            <div class="user-info">
+                <i class="fas fa-user-circle"></i>
+                Logged in as: <strong>{{ current_user.username }}</strong> | Role: <span class="badge badge-primary">{{ current_user.role }}</span>
+            </div>
+        </div>
+    </footer>
+    {% endif %}
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

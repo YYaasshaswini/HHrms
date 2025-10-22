@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+
+{% block title %}Leave Management{% endblock %}
+
+{% block head %}
+<style>
+    .two-column-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .status-Pending { color: #f39c12; font-weight: bold; }
+    .status-Approved { color: #27ae60; font-weight: bold; }
+    .status-Rejected { color: #c0392b; font-weight: bold; }
+    @media (max-width: 768px) {
+        .two-column-layout { grid-template-columns: 1fr; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1>Leave Management</h1>
+
+    {# This form is only visible to users with the 'Employee' role #}
+    {% if current_user.role == 'Employee' %}
+    <div class="card mb-4" style="padding: 20px; border-radius: 8px; background: #fff; box-shadow: var(--shadow-sm);">
+        <h2>Request New Leave</h2>
+        <form method="POST">
+            <div class="two-column-layout">
+                <div class="form-group">
+                    <label for="start_date">Start Date</label>
+                    <input type="date" id="start_date" name="start_date" required>
+                </div>
+                <div class="form-group">
+                    <label for="end_date">End Date</label>
+                    <input type="date" id="end_date" name="end_date" required>
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="reason">Reason for Leave</label>
+                <textarea id="reason" name="reason" rows="4" required></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary">Submit Request</button>
+        </form>
+    </div>
+    {% endif %}
+
+    <div class="leave-history mt-5">
+        <h2>Leave History</h2>
+        <table class="data-table">
+            <thead>
+                <tr>
+                    {% if current_user.role in ['Admin', 'HR'] %}
+                    <th>Employee</th>
+                    {% endif %}
+                    <th>Start Date</th>
+                    <th>End Date</th>
+                    <th>Reason</th>
+                    <th>Status</th>
+                    {% if current_user.role in ['Admin', 'HR'] %}
+                    <th>Action</th>
+                    {% endif %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for req in leave_requests %}
+                <tr>
+                    {% if current_user.role in ['Admin', 'HR'] %}
+                    <td>{{ req.employee.first_name }} {{ req.employee.last_name }}</td>
+                    {% endif %}
+                    <td>{{ req.start_date.strftime('%Y-%m-%d') }}</td>
+                    <td>{{ req.end_date.strftime('%Y-%m-%d') }}</td>
+                    <td>{{ req.reason }}</td>
+                    <td><span class="status-{{ req.status }}">{{ req.status }}</span></td>
+                    {% if current_user.role in ['Admin', 'HR'] and req.status == 'Pending' %}
+                    <td>
+                        <form method="POST" style="display: inline;">
+                            <input type="hidden" name="request_id" value="{{ req.id }}">
+                            <input type="hidden" name="status" value="Approved">
+                            <button type="submit" class="btn btn-success btn-sm">Approve</button>
+                        </form>
+                        <form method="POST" style="display: inline;">
+                            <input type="hidden" name="request_id" value="{{ req.id }}">
+                            <input type="hidden" name="status" value="Rejected">
+                            <button type="submit" class="btn btn-danger btn-sm">Reject</button>
+                        </form>
+                    </td>
+                    {% elif current_user.role in ['Admin', 'HR'] %}
+                    <td>-</td>
+                    {% endif %}
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="6" style="text-align: center;">No leave requests found.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+

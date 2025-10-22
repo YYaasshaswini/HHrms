@@ -1,0 +1,385 @@
+{% extends "base.html" %}
+{% block title %}Attendance{% endblock %}
+
+{% block head %}
+<style>
+    /* ---------- General Styles ---------- */
+    .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 10px; }
+    .month-navigator { display: flex; align-items: center; gap: 15px; }
+    .month-navigator a { color: var(--color-dark); text-decoration: none; padding: 8px 12px; background: #fff; border: 1px solid var(--color-border); border-radius: 4px; font-weight: bold; transition: background 0.2s; }
+    .month-navigator a:hover { background: #f1f1f1; }
+    .month-navigator h2 { margin: 0; padding: 0; border: none; white-space: nowrap; }
+
+    /* ---------- Stats Grid ---------- */
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 20px;
+        margin-bottom: 30px;
+    }
+    .stat-card {
+        background: white;
+        padding: 20px;
+        border-radius: 8px;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        border-left: 5px solid var(--color-primary);
+    }
+    .stat-card h3 { margin-bottom: 5px; font-size: 1.1em; border: none; padding-bottom: 0;}
+    .stat-card p { font-size: 2em; font-weight: bold; color: var(--color-dark); margin: 10px 0; }
+    .stat-card .pending { color: var(--color-danger); }
+
+    /* ---------- Attendance Controls ---------- */
+    .attendance-controls {
+        background: #fdfdfd;
+        padding: 20px;
+        border-radius: 8px;
+        border: 1px solid var(--color-border);
+        text-align: center;
+        max-width: 600px;
+        margin: 0 auto 25px auto;
+    }
+    .attendance-btn {
+        font-size: 1.1em;
+        padding: 12px 25px;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        margin: 5px;
+    }
+    .btn-check-in { background-color: var(--color-success); color: white; }
+    .btn-check-out { background-color: var(--color-danger); color: white; }
+    .btn-disabled { background-color: #ccc; cursor: not-allowed; }
+
+    /* ---------- Employee Calendar ---------- */
+    .employee-view-container { max-width: 800px; margin: 0 auto; }
+    .current-date-display { font-weight: bold; color: var(--color-medium-grey); }
+    .employee-calendar table { width: 100%; border-collapse: collapse; text-align: center; }
+    .employee-calendar th, .employee-calendar td { padding: 10px 5px; border: 1px solid var(--color-border); vertical-align: top; height: 70px; }
+    .employee-calendar th { background: #f8f9fa; }
+    .employee-calendar td.not-day { background-color: #f9f9f9; border-color: #f9f9f9; }
+
+    .employee-calendar td.present { background-color: var(--color-success); color: white; font-weight: bold; }
+    .employee-calendar td.absent { background-color: var(--color-danger); color: white; font-weight: bold; }
+    .employee-calendar td.leave { background-color: var(--color-primary); color: white; font-weight: bold; }
+    .employee-calendar td.holiday { background-color: #ccc; color: var(--color-dark); font-weight: bold; }
+    .employee-calendar td.day-number { color: var(--color-dark); }
+    
+    .attendance-time-details { 
+        font-size: 0.75em; 
+        color: rgba(255, 255, 255, 0.8); 
+        margin-top: 2px;
+        line-height: 1.1;
+        font-weight: normal;
+    }
+    .employee-calendar td.present .day-number-top { display: block; font-size: 1.1em; margin-bottom: 2px; }
+
+
+    /* ---------- Admin Report ---------- */
+    .admin-report-container { display: flex; gap: 20px; align-items: flex-start; flex-wrap: wrap; }
+    .employee-list-panel { flex-shrink: 0; width: 320px; margin-bottom: 20px; }
+    .calendar-panel { flex-grow: 1; overflow-x: auto; min-width: 400px; }
+    .report-table { width: 100%; border-collapse: collapse; }
+    .report-table th, .report-table td { padding: 8px; border: 1px solid var(--color-border); text-align: left; vertical-align: middle; font-size: 0.9em; }
+    .report-table thead th { background: var(--color-dark); color: #fff; position: sticky; top: 0; z-index: 1; }
+    .report-table tbody tr:nth-child(even) { background-color: #f9f9f9; }
+    .report-table .percent { font-weight: bold; }
+    .weeks-container { display: flex; gap: 10px; flex-wrap: wrap; }
+    .week-block { flex: 1 1 200px; min-width: 200px; margin-bottom: 10px; }
+    .week-header { padding: 10px; text-align: center; font-weight: bold; border-radius: 5px; color: white; margin-bottom: 5px; }
+    .calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 1px; }
+    
+    .day-header-admin { 
+        text-align: center; 
+        font-weight: bold; 
+        font-size: 0.9em; 
+        padding: 5px 0; 
+        background-color: #f8f9fa; 
+        border: 1px solid #eee; 
+    }
+    .day-cell-display {
+        width: 100%; height: 25px; border: 1px solid #eee; text-align: center;
+        font-size: 0.9em; box-sizing: border-box; line-height: 25px;
+        font-weight: bold; background-color: #fff; color: var(--color-dark);
+    }
+    .day-cell-display.present { background-color: var(--color-success); color: white; }
+    /* The color for absent days */
+    .day-cell-display.absent { background-color: var(--color-danger); color: white; }
+    .day-cell-display.leave { background-color: var(--color-primary); color: white; }
+    .day-cell-display.holiday { background-color: #ccc; color: var(--color-dark); }
+    .day-cell-display.not-day { background-color: #f0f0f0; border: none; color: #ccc; }
+
+    .btn-success { background: var(--gradient-success); }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="content-card">
+    {% if current_user.role == 'Employee' %}
+        <div class="employee-view-container">
+            <div class="section-header">
+                <h1>Hi {{ current_user.first_name }}, Your Attendance Details</h1>
+                <span class="current-date-display">{{ current_date.strftime('%A, %B %d, %Y') }}</span>
+            </div>
+
+            <div class="attendance-controls">
+                <h3 id="attendance-status-msg" style="color: var(--color-primary); min-height: 1.2em;">{{ status_message }}</h3>
+                <p id="clock" style="font-size: 2.2em; font-weight: bold; margin: 10px 0; color: var(--color-dark);"></p>
+
+                <form id="check-in-form" action="{{ url_for('check_in') }}" method="POST" style="display: inline;">
+                    <button id="check-in-btn"
+                            type="submit"
+                            class="attendance-btn btn-check-in {% if check_in_status != 'None' %}btn-disabled{% endif %}"
+                            {% if check_in_status != 'None' %}disabled{% endif %}>
+                        <i class="fas fa-play-circle"></i> Check In
+                    </button>
+                </form>
+
+                <form id="check-out-form" action="{{ url_for('check_out') }}" method="POST" style="display: inline;">
+                    <button id="check-out-btn"
+                            type="submit"
+                            class="attendance-btn btn-check-out {% if check_in_status != 'Checked In' %}btn-disabled{% endif %}"
+                            {% if check_in_status != 'Checked In' %}disabled{% endif %}>
+                        <i class="fas fa-stop-circle"></i> Check Out
+                    </button>
+                </form>
+            </div>
+
+            <div class="employee-calendar">
+                <div class="section-header">
+                    <div class="month-navigator">
+                        <a href="{{ prev_month_url }}">&laquo; Prev</a>
+                        <h2>{{ month_name }} {{ view_year }}</h2>
+                        <a href="{{ next_month_url }}">Next &raquo;</a>
+                    </div>
+                </div>
+
+                <table>
+                    <thead>
+                        <tr><th>Sun</th><th>Mon</th><th>Tue</th><th>Wed</th><th>Thu</th><th>Fri</th><th>Sat</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for week in calendar_weeks %}
+                        <tr>
+                            {% for day in week %}
+                                {% if day == 0 %}
+                                    <td class="not-day"></td>
+                                {% else %}
+                                    {% set status = monthly_status_map.get(day) %}
+                                    {% set times = daily_time_details.get(day) %}
+                                    
+                                    {% if status == 'Present' %}
+                                        <td class="present">
+                                            <span class="day-number-top">{{ day }}</span>
+                                            {% if times %}
+                                            <div class="attendance-time-details">
+                                                In: {{ times['check_in'] }}<br>
+                                                Out: {{ times['check_out'] or '--' }}
+                                            </div>
+                                            {% endif %}
+                                        </td>
+                                    {% elif status == 'Absent' %}
+                                        <td class="absent">A</td>
+                                    {% elif status == 'Leave' %}
+                                         <td class="leave">L</td>
+                                    {% else %}
+                                        <td class="day-number">{{ day }}</td>
+                                    {% endif %}
+                                {% endif %}
+                            {% endfor %}
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    {% else %}
+        <div class="stats-grid">
+            <div class="stat-card"><h3><i class="fas fa-users"></i> Total Employees</h3><p>{{ employee_count }}</p></div>
+            <div class="stat-card" style="border-left-color: var(--color-warning);"><h3><i class="fas fa-clock"></i> Present Today</h3><p>{{ attendance_count|default(0) }}</p></div>
+            <div class="stat-card" style="border-left-color: var(--color-danger);"><h3><i class="fas fa-calendar-alt"></i> All Pending Leaves</h3><p class="pending">{{ leave_pending }}</p></div>
+            <div class="stat-card" style="border-left-color: var(--color-success);"><h3><i class="fas fa-check-circle"></i> Active Projects</h3><p>{{ active_projects|default(0) }}</p></div>
+        </div>
+
+        <div class="section-header">
+            <div class="month-navigator">
+                <a href="{{ prev_month_url }}">&laquo; Prev</a>
+                <h2>Attendance Report: {{ month_name }} {{ view_year }}</h2>
+                <a href="{{ next_month_url }}">Next &raquo;</a>
+            </div>
+            <div style="margin-left: auto;">
+                <a href="{{ url_for('export_attendance', year=view_year, month=view_month) }}" class="btn btn-success" style="padding: 8px 12px; font-size: 0.9em;">
+                    <i class="fas fa-file-excel"></i> Export Detailed Report
+                </a>
+            </div>
+        </div>
+
+        <div class="admin-report-container">
+            <div class="employee-list-panel">
+                <table class="report-table">
+                    <thead><tr><th>Employees</th><th>Total Number of Days</th><th>Number of Days Present</th><th>Number of Days Absent</th><th>Till Date Percentage</th></tr></thead>
+                    <tbody>
+                        {% for emp in all_employees %}
+                        <tr>
+                            <td>{{ emp.full_name }}</td>
+                            <td>{{ attendance_report[emp.id].total_days }}</td>
+                            <td>{{ attendance_report[emp.id].total_present }}</td>
+                            <td>{{ attendance_report[emp.id].total_absent }}</td>
+                            <td class="percent">
+                                {{ "%.0f%%"|format((attendance_report[emp.id].total_present / attendance_report[emp.id].total_days) * 100) if attendance_report[emp.id].total_days > 0 else "0%" }}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="calendar-panel">
+                <div class="weeks-container">
+                    {% for week_data in calendar_weeks %}
+                    <div class="week-block">
+                        <div class="week-header" style="background: {{ ['#27ae60', '#3498db', '#e74c3c', '#f1c40f', '#9b59b6'][loop.index0 % 5] }};">
+                            Week {{ loop.index }}
+                        </div>
+                        <div class="calendar-grid">
+                            {% for day_num in week_data %}
+                                {% if day_num == 0 %}
+                                    <div class="day-header-admin"></div>
+                                {% else %}
+                                     <div class="day-header-admin">{{ day_num }}</div>
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+
+                        {% for emp in all_employees %}
+                        <div class="calendar-grid">
+                            {% for day in week_data %}
+                                {% if day == 0 %}
+                                    <div class="day-cell-display not-day"></div>
+                                {% else %}
+                                    {% set day_status = attendance_report[emp.id].status_map.get(day) %}
+
+                                    {% set initial_value = day if day_status == 'Present' else ('A' if day_status == 'Absent' else ('L' if day_status == 'Leave' else '')) %}
+                                    {% set initial_class = 'present' if day_status == 'Present' else ('absent' if day_status == 'Absent' else ('leave' if day_status == 'Leave' else '')) %}
+
+                                    <div class="day-cell-display {{ initial_class }} {% if day in holiday_dates %}holiday{% endif %}" data-date="{{ '%04d-%02d-%02d'|format(view_year, view_month, day) }}">{{ initial_value }}</div>
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+                        {% endfor %} {# End employee loop #}
+                    </div> {# End week-block #}
+                    {% endfor %} {# End week_data loop #}
+                </div> {# End weeks-container #}
+            </div> {# End calendar-panel #}
+        </div> {# End admin-report-container #}
+    {% endif %} {# End Employee/Admin view check #}
+</div> {# End content-card #}
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const clockElement = document.getElementById('clock');
+    if (clockElement) {
+        function updateClock() {
+            const now = new Date();
+            clockElement.textContent = now.toLocaleTimeString('en-US', { hour12: true, hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        }
+        updateClock();
+        setInterval(updateClock, 1000);
+    }
+
+    // Holiday toggle functionality for admins
+    document.addEventListener('click', function(e) {
+        if (e.target.classList.contains('day-cell-display') && !e.target.classList.contains('not-day')) {
+            const date = e.target.getAttribute('data-date');
+            if (date) {
+                fetch('/toggle_holiday', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ date: date })
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        e.target.classList.toggle('holiday');
+                    } else {
+                        alert(data.message || 'Error toggling holiday');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('Network error occurred');
+                });
+            }
+        }
+    });
+
+    // Keyboard shortcut for holiday toggle (H key)
+    document.addEventListener('keydown', function(e) {
+        if (e.key.toLowerCase() === 'h') {
+            const activeElement = document.activeElement;
+            if (activeElement && activeElement.classList.contains('day-cell-display') && !activeElement.classList.contains('not-day')) {
+                activeElement.click();
+            }
+        }
+    });
+
+    const checkInForm = document.getElementById('check-in-form');
+    const checkOutForm = document.getElementById('check-out-form');
+    const checkInBtn = document.getElementById('check-in-btn');
+    const checkOutBtn = document.getElementById('check-out-btn');
+
+    function handleAttendanceForm(form, btn) {
+        if (!form) return;
+
+        form.addEventListener('submit', function (e) {
+            e.preventDefault();
+
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Working...';
+
+            fetch(form.action, {
+                method: 'POST',
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            })
+            .then(response => {
+                if (response.ok || response.redirected) {
+                     response.json().then(data => {
+                         if (data.success) {
+                             window.location.reload();
+                         } else {
+                             alert('Error: ' + (data.message || 'Could not process request.'));
+                             btn.disabled = false; 
+                             btn.innerHTML = (btn.id === 'check-in-btn') ? '<i class="fas fa-play-circle"></i> Check In' : '<i class="fas fa-stop-circle"></i> Check Out';
+                         }
+                     }).catch(() => {
+                         window.location.reload();
+                     });
+                } else {
+                    response.text().then(text => {
+                         alert('Error: ' + (text || 'Could not process request.'));
+                         btn.disabled = false; 
+                         btn.innerHTML = (btn.id === 'check-in-btn') ? '<i class="fas fa-play-circle"></i> Check In' : '<i class="fas fa-stop-circle"></i> Check Out';
+                    });
+                }
+            })
+            .catch(error => {
+                console.error('Attendance Network Error:', error);
+                alert('A network error occurred. Please try again.');
+                btn.disabled = false;
+                btn.innerHTML = (btn.id === 'check-in-btn') ? '<i class="fas fa-play-circle"></i> Check In' : '<i class="fas fa-stop-circle"></i> Check Out';
+            });
+        });
+    }
+
+    handleAttendanceForm(checkInForm, checkInBtn);
+    handleAttendanceForm(checkOutForm, checkOutBtn);
+});
+</script>
+{% endblock %}

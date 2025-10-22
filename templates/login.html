@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HRMS Portal Login</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="icon" type="image/x-icon" href="{{ url_for('static', filename='favicon.ico') }}">
+    <style>
+        body, html {
+            height: 100%;
+            margin: 0;
+            font-family: Arial, sans-serif;
+            color: orange;
+        }
+
+        @keyframes backgroundShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .login-wrapper {
+            background: linear-gradient(-45deg, #000000, #111111, #000000, #222222);
+            background-size: 400% 400%;
+            animation: backgroundShift 10s ease infinite;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .login-box {
+            width: 100%;
+            max-width: 400px;
+            background: white;
+            box-shadow: 0 15px 25px rgba(0,0,0,0.6);
+            border-radius: 10px;
+            overflow: hidden; /* Important for tab design */
+        }
+        
+        /* --- TABS --- */
+        .tab-container {
+            display: flex;
+            width: 100%;
+        }
+
+        .tab-btn {
+            width: 50%;
+            padding: 15px;
+            cursor: pointer;
+            border: none;
+            background-color: transparent;
+            color: rgba(255, 165, 0, 0.7);
+            font-size: 1em;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            border-bottom: 3px solid transparent;
+        }
+
+        .tab-btn.active {
+            color: orange;
+            border-bottom-color: orange;
+        }
+        /* --- END TABS --- */
+
+        .login-form-content {
+            padding: 40px;
+            text-align: center;
+        }
+
+        .login-form-content .logo {
+            margin-bottom: 30px;
+        }
+        
+        .login-form-content .logo img {
+            /* CHANGED: Increased logo size */
+            height: 80px; 
+        }
+
+        .input-group {
+            position: relative;
+            margin-bottom: 30px;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 10px 0;
+            font-size: 16px;
+            color: orange;
+            border: none;
+            border-bottom: 2px solid orange;
+            outline: none;
+            background: transparent;
+        }
+        
+        .input-group input::placeholder {
+            color: rgba(255, 165, 0, 0.7);
+        }
+
+        .btn-submit {
+            padding: 12px 20px;
+            color: orange;
+            font-size: 16px;
+            text-transform: uppercase;
+            transition: .5s;
+            margin-top: 20px;
+            letter-spacing: 2px;
+            border: 2px solid orange;
+            background: orange;
+            cursor: pointer;
+            width: 100%;
+            border-radius: 5px;
+            font-weight: bold;
+        }
+
+        .btn-submit:hover {
+            background: #e67e22;
+            border-color: #e67e22;
+        }
+        
+        .alert {
+            padding: 10px;
+            margin-bottom: 20px;
+            border-radius: 4px;
+            font-weight: bold;
+            background-color: #f8d7da;
+            color: orange;
+            text-align: left;
+        }
+    </style>
+</head>
+<body>
+    <div class="login-wrapper">
+        <div class="login-box">
+
+            <div class="tab-container">
+                <button class="tab-btn active" data-role="Employee">Employee</button>
+                <button class="tab-btn" data-role="Admin">Admin & HR</button>
+            </div>
+
+            <div class="login-form-content">
+                <div class="logo">
+                    <img src="{{ url_for('static', filename='loginlogo.jpg') }}" alt="Logo">
+                </div>
+
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        {% for category, message in messages %}
+                            {% if category == 'danger' %}
+                                <div class="alert">{{ message }}</div>
+                            {% endif %}
+                        {% endfor %}
+                    {% endif %}
+                {% endwith %}
+
+                <form method="POST">
+                    <input type="hidden" id="login_role" name="role" value="Employee">
+
+                    <div class="input-group">
+                        <input type="text" id="username_field" name="username" placeholder="Employee Username" required>
+                    </div>
+                    <div class="input-group">
+                        <input type="password" name="password" placeholder="Password" required>
+                    </div>
+                    <button type="submit" class="btn-submit">Login</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const tabs = document.querySelectorAll('.tab-btn');
+            const roleInput = document.getElementById('login_role');
+            const usernameField = document.getElementById('username_field');
+
+            tabs.forEach(tab => {
+                tab.addEventListener('click', function() {
+                    // Update active tab style
+                    tabs.forEach(t => t.classList.remove('active'));
+                    this.classList.add('active');
+
+                    // Get selected role from data attribute
+                    const selectedRole = this.getAttribute('data-role');
+
+                    // Update the hidden input value
+                    roleInput.value = selectedRole;
+
+                    // (Optional UX) Update placeholder text
+                    if (selectedRole === 'Admin') {
+                        usernameField.placeholder = 'Admin Username';
+                    } else {
+                        usernameField.placeholder = 'Employee Username';
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>

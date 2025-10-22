@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+
+{% block title %}Payroll Management{% endblock %}
+
+{% block head %}
+<style>
+    .page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+    .data-table { width: 100%; border-collapse: collapse; }
+    .data-table th, .data-table td {
+        border-bottom: 1px solid var(--color-border);
+        padding: 12px;
+        text-align: left;
+        vertical-align: middle;
+        color: black; /* <-- This line forces the text color to black */
+    }
+    .data-table th { background: #f8f9fa; font-size: 0.9em; text-transform: uppercase; }
+    .data-table tr:hover { background: #f1f1f1; }
+    .profile-img { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; }
+    .btn-payslip { background: var(--color-primary); color: white; text-decoration: none; padding: 5px 10px; border-radius: 4px; font-size: 0.9em; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="content-card">
+    <div class="page-header">
+        <h1>Payroll Management</h1>
+    </div>
+    
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Image</th>
+                <th>Name</th>
+                <th>Employee ID</th>
+                <th>Department</th>
+                <th>Base Salary</th>
+                <th>Net Salary (Est.)</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for employee in employees %}
+            <tr>
+                <td><img src="{{ url_for('static', filename='profile_pics/' + employee.image_file) }}" alt="Profile" class="profile-img"></td>
+                <td>{{ employee.full_name }}</td>
+                <td>{{ employee.employee_id_str }}</td>
+                <td>{{ employee.department }}</td>
+                <td>${{ "%.2f"|format(employee.salary) if employee.salary else 'N/A' }}</td>
+                <td>
+                    {% if employee.salary %}
+                        {# --- Dummy Calculations for Demonstration --- #}
+                        {% set tax = employee.salary * 0.10 %} {# 10% tax #}
+                        {% set deductions = 50.00 %} {# Fixed deductions #}
+                        {% set net_salary = employee.salary - tax - deductions %}
+                        ${{ "%.2f"|format(net_salary) }}
+                    {% else %}
+                        N/A
+                    {% endif %}
+                </td>
+                <td>
+                    <a href="#" class="btn-payslip">Generate Payslip</a>
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="7" style="text-align: center; padding: 20px;">No employees found.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

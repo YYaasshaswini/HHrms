@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+
+{% block head %}
+{{ super() }}
+{% endblock %}
+
+{% block content %}
+<div class="content-card">
+    <div class="page-header">
+        <div class="row align-items-center">
+            <div class="col">
+                <h3 class="page-title">{{ title }}</h3>
+                <ul class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{{ url_for('dashboard') }}">Dashboard</a></li>
+                    <li class="breadcrumb-item active">Queries</li>
+                </ul>
+            </div>
+            {% if current_user.role == 'Employee' and action != 'new' %}
+            <div class="col-auto float-right ml-auto">
+                <a href="{{ url_for('new_query') }}" class="btn btn-primary"><i class="fas fa-plus"></i> New Query</a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    {% if action == 'new' %}
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header">
+                    <h4 class="card-title mb-0">Submit a New Query</h4>
+                </div>
+                <div class="card-body">
+                    <form action="{{ url_for('new_query') }}" method="POST">
+                        <div class="form-group">
+                            <label>Subject</label>
+                            <input type="text" class="form-control" name="subject" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Message</label>
+                            <textarea rows="5" class="form-control" name="message" placeholder="Please describe your question or issue in detail..." required></textarea>
+                        </div>
+                        <div class="text-right">
+                            <a href="{{ url_for('queries') }}" class="btn btn-secondary">Cancel</a>
+                            <button type="submit" class="btn btn-primary">Submit Query</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% else %}
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-striped custom-table mb-0 datatable">
+                            <thead>
+                                <tr>
+                                    <th>Subject</th>
+                                    {% if current_user.role in ['Admin', 'HR'] %}
+                                    <th>Employee</th>
+                                    {% endif %}
+                                    <th>Submitted On</th>
+                                    <th>Status</th>
+                                    <th class="text-right">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for query in all_queries %}
+                                <tr>
+                                    <td>{{ query.subject }}</td>
+                                    {% if current_user.role in ['Admin', 'HR'] %}
+                                    <td>{{ query.employee.full_name }}</td>
+                                    {% endif %}
+                                    <td>{{ query.created_at.strftime('%d %b %Y, %I:%M %p') }}</td>
+                                    <td>
+                                        {% if query.status == 'Open' %}
+                                            <span class="badge badge-danger">Open</span>
+                                        {% elif query.status == 'In Progress' %}
+                                            <span class="badge badge-warning">In Progress</span>
+                                        {% elif query.status == 'Closed' %}
+                                            <span class="badge badge-success">Closed</span>
+                                        {% else %}
+                                            <span class="badge badge-secondary">{{ query.status }}</span>
+                                        {% endif %}
+                                    </td>
+                                    <td class="text-right">
+                                        <a class="btn btn-sm" style="background-color: orange; color: black;" href="{{ url_for('view_query', query_id=query.id) }}">
+                                            <i class="fas fa-eye"></i> View
+                                        </a>
+                                        <a class="btn btn-sm ml-1" style="background-color: orange; color: black;" href="{{ url_for('dashboard') }}">
+                                            <i class="fas fa-arrow-left"></i> Go Back
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% else %}
+                                <tr>
+                                    <td colspan="5" class="text-center">No queries found.</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+{{ super() }}
+{% endblock %} ```
