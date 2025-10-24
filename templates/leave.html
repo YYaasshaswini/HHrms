@@ -8,8 +8,17 @@
     .status-Pending { color: #f39c12; font-weight: bold; }
     .status-Approved { color: #27ae60; font-weight: bold; }
     .status-Rejected { color: #c0392b; font-weight: bold; }
+
+    /* Mobile Leave */
     @media (max-width: 768px) {
         .two-column-layout { grid-template-columns: 1fr; }
+        .container {
+            padding: 15px;
+        }
+        .data-table th, .data-table td {
+            padding: 8px;
+            font-size: 0.9em;
+        }
     }
 </style>
 {% endblock %}

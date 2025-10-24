@@ -51,6 +51,25 @@
     .btn-check-out { background-color: var(--color-danger); color: white; }
     .btn-disabled { background-color: #ccc; cursor: not-allowed; }
 
+    /* Mobile Attendance Controls */
+    @media (max-width: 768px) {
+        .attendance-controls {
+            padding: 15px;
+            margin: 0 10px 20px 10px;
+        }
+        .attendance-btn {
+            font-size: 1em;
+            padding: 10px 20px;
+            display: block;
+            width: 100%;
+            max-width: 200px;
+            margin: 10px auto;
+        }
+        .clock {
+            font-size: 1.5em !important;
+        }
+    }
+
     /* ---------- Employee Calendar ---------- */
     .employee-view-container { max-width: 800px; margin: 0 auto; }
     .current-date-display { font-weight: bold; color: var(--color-medium-grey); }
@@ -58,6 +77,21 @@
     .employee-calendar th, .employee-calendar td { padding: 10px 5px; border: 1px solid var(--color-border); vertical-align: top; height: 70px; }
     .employee-calendar th { background: #f8f9fa; }
     .employee-calendar td.not-day { background-color: #f9f9f9; border-color: #f9f9f9; }
+
+    /* Mobile Employee Calendar */
+    @media (max-width: 768px) {
+        .employee-calendar th, .employee-calendar td {
+            padding: 5px 2px;
+            height: 50px;
+            font-size: 0.9em;
+        }
+        .employee-calendar td.present .day-number-top {
+            font-size: 0.9em;
+        }
+        .attendance-time-details {
+            font-size: 0.6em;
+        }
+    }
 
     .employee-calendar td.present { background-color: var(--color-success); color: white; font-weight: bold; }
     .employee-calendar td.absent { background-color: var(--color-danger); color: white; font-weight: bold; }
@@ -79,6 +113,26 @@
     .admin-report-container { display: flex; gap: 20px; align-items: flex-start; flex-wrap: wrap; }
     .employee-list-panel { flex-shrink: 0; width: 320px; margin-bottom: 20px; }
     .calendar-panel { flex-grow: 1; overflow-x: auto; min-width: 400px; }
+
+    /* Mobile Admin Report */
+    @media (max-width: 768px) {
+        .admin-report-container {
+            flex-direction: column;
+        }
+        .employee-list-panel {
+            width: 100%;
+            margin-bottom: 20px;
+        }
+        .calendar-panel {
+            min-width: unset;
+        }
+        .report-table {
+            font-size: 0.9em;
+        }
+        .report-table th, .report-table td {
+            padding: 6px;
+        }
+    }
     .report-table { width: 100%; border-collapse: collapse; }
     .report-table th, .report-table td { padding: 8px; border: 1px solid var(--color-border); text-align: left; vertical-align: middle; font-size: 0.9em; }
     .report-table thead th { background: var(--color-dark); color: #fff; position: sticky; top: 0; z-index: 1; }
@@ -88,6 +142,25 @@
     .week-block { flex: 1 1 200px; min-width: 200px; margin-bottom: 10px; }
     .week-header { padding: 10px; text-align: center; font-weight: bold; border-radius: 5px; color: white; margin-bottom: 5px; }
     .calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 1px; }
+
+    /* Mobile Weeks Container */
+    @media (max-width: 768px) {
+        .weeks-container {
+            flex-direction: column;
+            gap: 15px;
+        }
+        .week-block {
+            min-width: unset;
+        }
+        .calendar-grid {
+            font-size: 0.8em;
+        }
+        .day-cell-display {
+            height: 20px;
+            line-height: 20px;
+            font-size: 0.8em;
+        }
+    }
     
     .day-header-admin { 
         text-align: center; 
@@ -182,8 +255,10 @@
                                         <td class="absent">A</td>
                                     {% elif status == 'Leave' %}
                                          <td class="leave">L</td>
+                                    {% elif day in holiday_dates %}
+                                         <td class="holiday">H</td>
                                     {% else %}
-                                        <td class="day-number">{{ day }}</td>
+                                         <td class="day-number">{{ day }}</td>
                                     {% endif %}
                                 {% endif %}
                             {% endfor %}
@@ -208,7 +283,10 @@
                 <h2>Attendance Report: {{ month_name }} {{ view_year }}</h2>
                 <a href="{{ next_month_url }}">Next &raquo;</a>
             </div>
-            <div style="margin-left: auto;">
+            <div style="margin-left: auto; display: flex; gap: 10px;">
+                <div style="font-size: 0.9em; color: var(--color-medium-grey); padding: 8px 12px; background: #f8f9fa; border-radius: 4px; border: 1px solid var(--color-border);">
+                    <i class="fas fa-info-circle"></i> Click on dates to mark/unmark holidays
+                </div>
                 <a href="{{ url_for('export_attendance', year=view_year, month=view_month) }}" class="btn btn-success" style="padding: 8px 12px; font-size: 0.9em;">
                     <i class="fas fa-file-excel"></i> Export Detailed Report
                 </a>
@@ -218,16 +296,27 @@
         <div class="admin-report-container">
             <div class="employee-list-panel">
                 <table class="report-table">
-                    <thead><tr><th>Employees</th><th>Total Number of Days</th><th>Number of Days Present</th><th>Number of Days Absent</th><th>Till Date Percentage</th></tr></thead>
+                    <thead><tr><th>Employees</th><th>Total Number of Days</th><th>Number of Days Present</th><th>Number of Days Absent</th><th>Till Date Percentage</th><th>Export</th></tr></thead>
                     <tbody>
                         {% for emp in all_employees %}
                         <tr>
                             <td>{{ emp.full_name }}</td>
-                            <td>{{ attendance_report[emp.id].total_days }}</td>
+                            
+                            {# --- Calculating Total Days here to ensure accuracy --- #}
+                            {% set total_report_days = (attendance_report[emp.id].total_present + attendance_report[emp.id].total_absent) %}
+                            
+                            <td>{{ total_report_days }}</td>
                             <td>{{ attendance_report[emp.id].total_present }}</td>
                             <td>{{ attendance_report[emp.id].total_absent }}</td>
+                            
                             <td class="percent">
-                                {{ "%.0f%%"|format((attendance_report[emp.id].total_present / attendance_report[emp.id].total_days) * 100) if attendance_report[emp.id].total_days > 0 else "0%" }}
+                                {% set percentage = (attendance_report[emp.id].total_present / total_report_days) * 100 %}
+                                {{ "%.0f%%"|format(percentage) if total_report_days > 0 else "0%" }}
+                            </td>
+                            <td>
+                                <a href="{{ url_for('export_attendance', year=view_year, month=view_month, employee_id=emp.id) }}" class="btn btn-sm btn-success" title="Export {{ emp.full_name }}'s attendance">
+                                    <i class="fas fa-file-excel"></i> Export
+                                </a>
                             </td>
                         </tr>
                         {% endfor %}
@@ -239,7 +328,8 @@
                 <div class="weeks-container">
                     {% for week_data in calendar_weeks %}
                     <div class="week-block">
-                        <div class="week-header" style="background: {{ ['#27ae60', '#3498db', '#e74c3c', '#f1c40f', '#9b59b6'][loop.index0 % 5] }};">
+                        {# FIX: Combined the opening and closing of the week-header div to properly wrap the text #}
+                        <div class="week-header" style="background: {{ ['#27ae60', '#3498db', '#e74c3c', '#f1c40f', '#9b59b6'][loop.index0 % 5] | default('#ccc') }};">
                             Week {{ loop.index }}
                         </div>
                         <div class="calendar-grid">
@@ -247,7 +337,7 @@
                                 {% if day_num == 0 %}
                                     <div class="day-header-admin"></div>
                                 {% else %}
-                                     <div class="day-header-admin">{{ day_num }}</div>
+                                    <div class="day-header-admin">{{ day_num }}</div>
                                 {% endif %}
                             {% endfor %}
                         </div>
@@ -259,11 +349,11 @@
                                     <div class="day-cell-display not-day"></div>
                                 {% else %}
                                     {% set day_status = attendance_report[emp.id].status_map.get(day) %}
-
+                                    
                                     {% set initial_value = day if day_status == 'Present' else ('A' if day_status == 'Absent' else ('L' if day_status == 'Leave' else '')) %}
                                     {% set initial_class = 'present' if day_status == 'Present' else ('absent' if day_status == 'Absent' else ('leave' if day_status == 'Leave' else '')) %}
-
-                                    <div class="day-cell-display {{ initial_class }} {% if day in holiday_dates %}holiday{% endif %}" data-date="{{ '%04d-%02d-%02d'|format(view_year, view_month, day) }}">{{ initial_value }}</div>
+                                    
+                                    <div class="day-cell-display {{ initial_class }} {% if day in holiday_dates %}holiday{% endif %}" data-date="{{ '%04d-%02d-%02d'|format(view_year, view_month, day) }}" tabindex="0">{{ initial_value }}</div>
                                 {% endif %}
                             {% endfor %}
                         </div>
@@ -305,7 +395,10 @@ document.addEventListener("DOMContentLoaded", function () {
                 .then(response => response.json())
                 .then(data => {
                     if (data.success) {
-                        e.target.classList.toggle('holiday');
+                        // Ensure all cells for the same date are updated (important for admin view)
+                        document.querySelectorAll(`.day-cell-display[data-date="${date}"]`).forEach(cell => {
+                            cell.classList.toggle('holiday');
+                        });
                     } else {
                         alert(data.message || 'Error toggling holiday');
                     }
@@ -323,6 +416,8 @@ document.addEventListener("DOMContentLoaded", function () {
         if (e.key.toLowerCase() === 'h') {
             const activeElement = document.activeElement;
             if (activeElement && activeElement.classList.contains('day-cell-display') && !activeElement.classList.contains('not-day')) {
+                // Focus the element first (done by tabindex=0 addition)
+                e.preventDefault(); // Prevent default browser behavior for 'h'
                 activeElement.click();
             }
         }
@@ -359,14 +454,15 @@ document.addEventListener("DOMContentLoaded", function () {
                              btn.innerHTML = (btn.id === 'check-in-btn') ? '<i class="fas fa-play-circle"></i> Check In' : '<i class="fas fa-stop-circle"></i> Check Out';
                          }
                      }).catch(() => {
-                         window.location.reload();
-                     });
+                          // Handle non-JSON response on success (e.g., if Flask uses a simple redirect instead of jsonify)
+                          window.location.reload();
+                      });
                 } else {
                     response.text().then(text => {
-                         alert('Error: ' + (text || 'Could not process request.'));
-                         btn.disabled = false; 
-                         btn.innerHTML = (btn.id === 'check-in-btn') ? '<i class="fas fa-play-circle"></i> Check In' : '<i class="fas fa-stop-circle"></i> Check Out';
-                    });
+                          alert('Error: ' + (text || 'Could not process request.'));
+                          btn.disabled = false; 
+                          btn.innerHTML = (btn.id === 'check-in-btn') ? '<i class="fas fa-play-circle"></i> Check In' : '<i class="fas fa-stop-circle"></i> Check Out';
+                     });
                 }
             })
             .catch(error => {

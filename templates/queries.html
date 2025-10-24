@@ -12,8 +12,7 @@
             <div class="col">
                 <h3 class="page-title">{{ title }}</h3>
                 <ul class="breadcrumb">
-                    <li class="breadcrumb-item"><a href="{{ url_for('dashboard') }}">Dashboard</a></li>
-                    <li class="breadcrumb-item active">Queries</li>
+                    <li class="breadcrumb-item active">Dashboard</li>
                 </ul>
             </div>
             {% if current_user.role == 'Employee' and action != 'new' %}
@@ -23,6 +22,32 @@
             {% endif %}
         </div>
     </div>
+
+    <style>
+        /* Mobile Queries */
+        @media (max-width: 768px) {
+            .page-header .row {
+                flex-direction: column;
+                align-items: stretch !important;
+                text-align: center;
+            }
+            .page-header .col-auto {
+                margin-top: 15px;
+            }
+            .table-responsive {
+                overflow-x: auto;
+            }
+            .table th, .table td {
+                padding: 8px;
+                font-size: 0.9em;
+                white-space: nowrap;
+            }
+            .btn {
+                padding: 6px 12px;
+                font-size: 0.9em;
+            }
+        }
+    </style>
 
     {% if action == 'new' %}
     <div class="row">
@@ -35,11 +60,11 @@
                     <form action="{{ url_for('new_query') }}" method="POST">
                         <div class="form-group">
                             <label>Subject</label>
-                            <input type="text" class="form-control" name="subject" required>
+                            <input type="text" class="form-control" name="subject" style="max-width: 250px;" required>
                         </div>
                         <div class="form-group">
                             <label>Message</label>
-                            <textarea rows="5" class="form-control" name="message" placeholder="Please describe your question or issue in detail..." required></textarea>
+                            <input type="text" class="form-control" name="message" placeholder="Enter your query (max 20 characters)" maxlength="20" style="max-width: 250px;" required>
                         </div>
                         <div class="text-right">
                             <a href="{{ url_for('queries') }}" class="btn btn-secondary">Cancel</a>
@@ -65,7 +90,9 @@
                                     <th>Employee</th>
                                     {% endif %}
                                     <th>Submitted On</th>
+                                    {% if current_user.role in ['Admin', 'HR'] %}
                                     <th>Status</th>
+                                    {% endif %}
                                     <th class="text-right">Action</th>
                                 </tr>
                             </thead>
@@ -77,29 +104,20 @@
                                     <td>{{ query.employee.full_name }}</td>
                                     {% endif %}
                                     <td>{{ query.created_at.strftime('%d %b %Y, %I:%M %p') }}</td>
+                                    {% if current_user.role in ['Admin', 'HR'] %}
                                     <td>
-                                        {% if query.status == 'Open' %}
-                                            <span class="badge badge-danger">Open</span>
-                                        {% elif query.status == 'In Progress' %}
-                                            <span class="badge badge-warning">In Progress</span>
-                                        {% elif query.status == 'Closed' %}
-                                            <span class="badge badge-success">Closed</span>
-                                        {% else %}
-                                            <span class="badge badge-secondary">{{ query.status }}</span>
-                                        {% endif %}
+                                        <span class="badge {% if query.status == 'Open' %}badge-danger{% elif query.status == 'In Progress' %}badge-warning{% else %}badge-success{% endif %}">{{ query.status }}</span>
                                     </td>
+                                    {% endif %}
                                     <td class="text-right">
                                         <a class="btn btn-sm" style="background-color: orange; color: black;" href="{{ url_for('view_query', query_id=query.id) }}">
                                             <i class="fas fa-eye"></i> View
-                                        </a>
-                                        <a class="btn btn-sm ml-1" style="background-color: orange; color: black;" href="{{ url_for('dashboard') }}">
-                                            <i class="fas fa-arrow-left"></i> Go Back
                                         </a>
                                     </td>
                                 </tr>
                                 {% else %}
                                 <tr>
-                                    <td colspan="5" class="text-center">No queries found.</td>
+                                    <td colspan="{% if current_user.role in ['Admin', 'HR'] %}5{% else %}3{% endif %}" class="text-center">No queries found.</td>
                                 </tr>
                                 {% endfor %}
                             </tbody>

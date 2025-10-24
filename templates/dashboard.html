@@ -296,6 +296,16 @@
     .stats-grid, .action-grid {
       grid-template-columns: 1fr 1fr;
     }
+
+    .welcome-section h1 {
+      font-size: 1.5em;
+    }
+
+    .live-clock {
+      position: static;
+      text-align: center;
+      margin-bottom: 20px;
+    }
   }
 
   @media (max-width: 480px) {
@@ -315,6 +325,18 @@
         width: 90%;
         bottom: 10px;
         right: 10px;
+    }
+
+    .welcome-section h1 {
+      font-size: 1.3em;
+    }
+
+    .role-display {
+      font-size: 1em;
+    }
+
+    .live-clock {
+      font-size: 1em;
     }
   }
 </style>
@@ -338,6 +360,28 @@
   </div>
 
   {% if current_user.role in ['Admin', 'HR'] %}
+  <!-- Notifications Section -->
+  {% set unread_notifications = [] %}
+  {% for notification in current_user.notifications %}
+      {% if not notification.is_read %}
+          {% if unread_notifications.append(notification) %}{% endif %}
+      {% endif %}
+  {% endfor %}
+  {% if unread_notifications %}
+  <div class="notifications-section" style="margin-bottom: 20px;">
+      <h3><i class="fas fa-bell"></i> Notifications</h3>
+      {% for notification in unread_notifications %}
+      <div class="alert alert-info" style="margin-bottom: 10px; position: relative;">
+          <i class="fas fa-info-circle"></i> {{ notification.message }}
+          <small class="text-muted">({{ notification.created_at.strftime('%d %b %Y, %I:%M %p') }})</small>
+          <button class="btn btn-sm btn-outline-secondary dismiss-notification" style="position: absolute; top: 5px; right: 5px; padding: 2px 6px;" data-notification-id="{{ notification.id }}">
+              <i class="fas fa-times"></i>
+          </button>
+      </div>
+      {% endfor %}
+  </div>
+  {% endif %}
+
   <div class="date-selector" style="margin-bottom: 20px; text-align: center;">
       <form method="GET" style="display: inline-block;">
           <label for="selected_date" style="margin-right: 10px; font-weight: bold;">Select Date for Attendance:</label>
@@ -345,6 +389,24 @@
           <button type="submit" class="btn btn-primary" style="margin-left: 10px;">Update</button>
       </form>
   </div>
+
+  <style>
+      @media (max-width: 768px) {
+          .date-selector form {
+              display: flex;
+              flex-direction: column;
+              align-items: center;
+          }
+          .date-selector label {
+              margin-bottom: 10px;
+              margin-right: 0;
+          }
+          .date-selector input, .date-selector button {
+              width: 100%;
+              max-width: 300px;
+          }
+      }
+  </style>
   <div class="stats-grid">
       <div class="stat-card"><h3><i class="fas fa-users"></i> Total Employees</h3><p>{{ employee_count }}</p></div>
       <div class="stat-card" style="border-left-color: var(--color-warning);"><h3><i class="fas fa-clock"></i> Present on {{ selected_date_str }}</h3><p>{{ attendance_count|default(0) }}</p></div>
@@ -464,6 +526,34 @@ function updateClock() {
 // Update clock immediately and then every second
 updateClock();
 setInterval(updateClock, 1000);
+
+// Dismiss notification functionality
+document.addEventListener('click', function(e) {
+    if (e.target.classList.contains('dismiss-notification') || e.target.closest('.dismiss-notification')) {
+        const button = e.target.closest('.dismiss-notification');
+        const notificationId = button.getAttribute('data-notification-id');
+        const notificationDiv = button.closest('.alert');
+
+        fetch(`/dismiss_notification/${notificationId}`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                notificationDiv.style.display = 'none';
+            } else {
+                alert('Error dismissing notification: ' + (data.message || 'Unknown error'));
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Network error occurred');
+        });
+    }
+});
 
 document.addEventListener("DOMContentLoaded", function () {
   const chatbotWidget = document.getElementById("chatbot-widget");

@@ -8,6 +8,22 @@
     .page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 10px; }
     .btn-add { background: var(--color-success); color: rgb(249, 246, 246); text-decoration: none; padding: 10px 20px; border-radius: 5px; font-weight: bold; transition: background 0.2s; }
     .btn-add:hover { background: #2ecc71; }
+
+    /* Mobile Page Header */
+    @media (max-width: 768px) {
+        .page-header {
+            flex-direction: column;
+            align-items: stretch;
+            text-align: center;
+        }
+        .page-header h1 {
+            margin-bottom: 15px;
+        }
+        .btn-add {
+            align-self: center;
+            max-width: 200px;
+        }
+    }
     .data-table { width: 100%; border-collapse: collapse; }
     .data-table th, .data-table td { border-bottom: 1px solid var(--color-border); padding: 12px; text-align: left; vertical-align: middle; }
     .data-table th { background: #f8f9fa; font-size: 0.9em; text-transform: uppercase; color: black; }
@@ -29,6 +45,14 @@
 
     /* --- STYLES FOR THE ADD/EDIT FORM --- */
     .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
+
+    /* Mobile Form Grid */
+    @media (max-width: 768px) {
+        .form-grid {
+            grid-template-columns: 1fr;
+            gap: 15px;
+        }
+    }
     .form-group label { display: block; margin-bottom: 5px; font-weight: 600; }
     .form-group input, .form-group select { width: 100%; padding: 10px; border: 1px solid var(--color-border); border-radius: 4px; font-size: 1em; }
     .btn-submit { background: var(--color-primary); color: white; border: none; padding: 12px 25px; font-size: 1.1em; border-radius: 5px; cursor: pointer; margin-top: 20px; transition: background 0.2s; }
@@ -40,6 +64,21 @@
     .details-grid { display: inline-grid; grid-template-columns: auto auto; gap: 15px 25px; text-align: left; margin-top: 20px; font-size: 1.1em; }
     .details-grid strong { background: var(--color-dark); color: white; padding: 8px 12px; border-radius: 4px; text-align: right;} /* Adjusted text color and alignment */
     .details-grid span { padding: 8px 0; }
+
+    /* Mobile Details */
+    @media (max-width: 768px) {
+        .profile-pic-large {
+            width: 120px;
+            height: 120px;
+        }
+        .details-grid {
+            grid-template-columns: 1fr;
+            gap: 10px;
+        }
+        .details-grid strong {
+            text-align: left;
+        }
+    }
 </style>
 {% endblock %}
 

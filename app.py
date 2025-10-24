@@ -5,7 +5,7 @@ import io # For in-memory file handling
 from flask import Flask, render_template, redirect, url_for, flash, request, send_file, jsonify
 from flask_login import LoginManager, login_user, logout_user, current_user, login_required
 # --- Make sure models are imported correctly ---
-from models import db, User, Employee, Attendance, LeaveRequest, Query, QueryReply, Holiday
+from models import db, User, Employee, Attendance, LeaveRequest, Query, QueryReply, Holiday, Notification, Activity
 from datetime import datetime, date, timedelta, time # Ensure timedelta/time are imported
 from dateutil.relativedelta import relativedelta # *** ADDED for date calculations ***
 from werkzeug.utils import secure_filename
@@ -24,6 +24,10 @@ app.config['SECRET_KEY'] = 'a-very-secret-and-secure-key'
 app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///' + os.path.join(basedir, 'instance', 'hrms.db')
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 app.config['UPLOAD_FOLDER'] = os.path.join(basedir, 'static/profile_pics')
+
+# Ensure upload folder exists
+if not os.path.exists(app.config['UPLOAD_FOLDER']):
+    os.makedirs(app.config['UPLOAD_FOLDER'])
 
 # --- INITIALIZE EXTENSIONS ---
 db.init_app(app)
@@ -197,6 +201,12 @@ def dashboard():
             Query.created_at.cast(db.Date) == selected_date
         ).join(Employee).order_by(Query.created_at).all()
 
+        # Get password change activities for the selected date
+        password_change_activities = Activity.query.filter(
+            Activity.type == 'password_change',
+            Activity.time.cast(db.Date) == selected_date
+        ).order_by(Activity.time).all()
+
         # Combine and sort activities by time
         recent_activities = []
 
@@ -240,7 +250,21 @@ def dashboard():
                 'icon': 'fas fa-comments'
             })
 
-        # Sort activities by time (most recent first)
+        # Add password change activities
+        for activity in password_change_activities:
+            ist_tz = pytz.timezone('Asia/Kolkata')
+            utc_created = activity.time.replace(tzinfo=timezone.utc)
+            ist_created = utc_created.astimezone(ist_tz)
+
+            recent_activities.append({
+                'type': 'password_change',
+                'text': activity.text,
+                'time': ist_created,
+                'icon': 'fas fa-key'
+            })
+
+        # Filter out activities with None time and sort by time (most recent first)
+        recent_activities = [activity for activity in recent_activities if activity.get('time') is not None]
         recent_activities.sort(key=lambda x: x['time'], reverse=True)
         # --- *** END NEW ACTIVITIES FETCH *** ---
 
@@ -323,6 +347,8 @@ def add_employee():
 
         try:
             dob_date = datetime.strptime(request.form['dob'], '%Y-%m-%d').date() if request.form.get('dob') else None
+            joining_date_str = request.form.get('joining_date')
+            joining_date = datetime.strptime(joining_date_str, '%Y-%m-%d').date() if joining_date_str else None
             salary_str = request.form.get('salary', '0').strip()
             salary_val = float(salary_str) if salary_str else 0.0
 
@@ -332,6 +358,7 @@ def add_employee():
                 last_name=request.form['last_name'],
                 email=email,
                 dob=dob_date,
+                joining_date=joining_date,
                 gender=request.form['gender'],
                 marital_status=request.form['marital_status'],
                 department=request.form['department'],
@@ -340,6 +367,20 @@ def add_employee():
                 employee_id_str=request.form.get('employee_id_str'),
                 image_file=image_filename
             )
+
+            # Handle resume upload
+            if 'resume' in request.files:
+                resume_file = request.files['resume']
+                if resume_file.filename != '':
+                    if resume_file:
+                        resume_filename = secure_filename(resume_file.filename)
+                        try:
+                            resume_file.save(os.path.join(app.config['UPLOAD_FOLDER'], resume_filename))
+                            new_employee.resume_file = resume_filename
+                        except Exception as e:
+                            flash(f'Error saving resume: {e}', 'danger')
+                            return render_template('employees.html', action='add', title='Add New Employee', form_data=request.form)
+
             db.session.add(new_user)
             db.session.add(new_employee)
             db.session.commit()
@@ -441,10 +482,13 @@ def edit_employee(employee_id):
                 if resume_file.filename != '':
                     if resume_file:
                         resume_filename = secure_filename(resume_file.filename)
-                        resume_file.save(os.path.join(app.config['UPLOAD_FOLDER'], resume_filename))
-                        employee.resume_file = resume_filename
+                        try:
+                            resume_file.save(os.path.join(app.config['UPLOAD_FOLDER'], resume_filename))
+                            employee.resume_file = resume_filename
+                        except Exception as e:
+                            flash(f'Error saving resume: {e}', 'warning')
                     else:
-                         flash('Invalid resume file submitted during update.', 'warning')
+                          flash('Invalid resume file submitted during update.', 'warning')
 
             db.session.commit()
             flash(f"Employee '{employee.full_name}' updated successfully!", 'success')
@@ -614,7 +658,13 @@ def attendance(year, month):
     # *** ADDED: Run the absence check before fetching any data ***
     mark_absent_if_missed()
     # *** END ADDITION ***
-    
+
+    # Fetch holidays for the viewed month
+    holiday_dates = {h.date.day for h in Holiday.query.filter(
+        extract('year', Holiday.date) == year,
+        extract('month', Holiday.date) == month
+    ).all()}
+
     # Define IST timezone for display of check-in/out times in the calendar
     local_tz = pytz.timezone('Asia/Kolkata')
 
@@ -679,6 +729,7 @@ def attendance(year, month):
             status_message=message, # This now contains IST time
             monthly_status_map=monthly_status_map,
             daily_time_details=daily_time_details, # *** PASS NEW TIME DATA ***
+            holiday_dates=holiday_dates,
             **calendar_data
         )
 
@@ -729,7 +780,7 @@ def attendance(year, month):
                         attendance_report[leave.employee_id]["status_map"][day_iterator.day] = 'Leave'
                     day_iterator += timedelta(days=1)
 
-        # 5. Calculate totals
+        # 5. Calculate totals (excluding holidays)
         for emp_id in attendance_report:
             present_days = sum(1 for status in attendance_report[emp_id]["status_map"].values() if status == 'Present')
             attendance_report[emp_id]["total_present"] = present_days
@@ -739,12 +790,12 @@ def attendance(year, month):
             if year == today.year and month == today.month: day_limit = today.day
             for day in range(1, day_limit + 1):
                 status = attendance_report[emp_id]["status_map"].get(day)
-                if status == 'Absent': 
+                if status == 'Absent':
                     absent_days += 1
-                elif status is None:
-                    # Days with status None (not present, not absent, not leave) count as Absent up to today.
+                elif status is None and day not in holiday_dates:
+                    # Days with status None (not present, not absent, not leave) count as Absent up to today, but exclude holidays.
                     absent_days += 1
-                    
+
             attendance_report[emp_id]["total_absent"] = absent_days
 
         return render_template(
@@ -755,6 +806,7 @@ def attendance(year, month):
             active_projects=active_projects,
             all_employees=all_employees,
             attendance_report=attendance_report,
+            holiday_dates=holiday_dates,
             **calendar_data
         )
 
@@ -762,43 +814,51 @@ def attendance(year, month):
 @app.route('/check_in', methods=['POST'])
 @login_required
 def check_in():
-    employee = current_user.employee
-    if not employee:
-         flash('Employee record not found.', 'danger')
-         if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
-             return jsonify({'success': False, 'message': 'Employee record not found.'})
-         return redirect(url_for('attendance'))
+    try:
+        employee = current_user.employee
+        if not employee:
+             flash('Employee record not found.', 'danger')
+             if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
+                 return jsonify({'success': False, 'message': 'Employee record not found.'})
+             return redirect(url_for('attendance'))
 
-    today = date.today()
-    existing_record = Attendance.query.filter_by(employee_id=employee.id, date=today).first()
+        today = date.today()
+        existing_record = Attendance.query.filter_by(employee_id=employee.id, date=today).first()
 
-    if existing_record:
+        if existing_record:
+            if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
+                return jsonify({'success': False, 'message': 'You have already checked in today.'})
+            flash('You have already checked in today.', 'warning')
+            return redirect(url_for('attendance'))
+
+        # Record time in UTC
+        new_attendance = Attendance(employee_id=employee.id, check_in_time=datetime.now(timezone.utc))
+        db.session.add(new_attendance)
+        db.session.commit()
+
+        # *** MODIFIED: Convert time to IST for display ***
+        local_tz = pytz.timezone('Asia/Kolkata')
+        utc_check_in = new_attendance.check_in_time.replace(tzinfo=timezone.utc)
+        local_check_in = utc_check_in.astimezone(local_tz)
+        check_in_str = local_check_in.strftime("%I:%M %p %Z")
+        display_message = f'Checked in at {check_in_str}'
+        # *** END MODIFICATION ***
+
         if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
-            return jsonify({'success': False, 'message': 'You have already checked in today.'})
-        flash('You have already checked in today.', 'warning')
+            return jsonify({
+                'success': True,
+                'message': display_message,
+                'status': 'checked_in'
+            })
+        flash(display_message, 'success')
         return redirect(url_for('attendance'))
-
-    # Record time in UTC
-    new_attendance = Attendance(employee_id=employee.id, check_in_time=datetime.utcnow())
-    db.session.add(new_attendance)
-    db.session.commit()
-
-    # *** MODIFIED: Convert time to IST for display ***
-    local_tz = pytz.timezone('Asia/Kolkata')
-    utc_check_in = new_attendance.check_in_time.replace(tzinfo=timezone.utc)
-    local_check_in = utc_check_in.astimezone(local_tz)
-    check_in_str = local_check_in.strftime("%I:%M %p %Z")
-    display_message = f'Checked in at {check_in_str}'
-    # *** END MODIFICATION ***
-
-    if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
-        return jsonify({
-            'success': True,
-            'message': display_message,
-            'status': 'checked_in'
-        })
-    flash(display_message, 'success')
-    return redirect(url_for('attendance'))
+    except Exception as e:
+        db.session.rollback()
+        error_msg = f'Error during check in: {str(e)}'
+        if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
+            return jsonify({'success': False, 'message': error_msg})
+        flash(error_msg, 'danger')
+        return redirect(url_for('attendance'))
 
 # --- CHECK-OUT ROUTE (Handles POST only) ---
 @app.route('/check_out', methods=['POST'])
@@ -826,29 +886,46 @@ def check_out():
         flash('You have already checked out today.', 'warning')
         return redirect(url_for('attendance'))
 
-    record.check_out_time = datetime.utcnow()
-    if record.check_in_time:
-        time_diff = record.check_out_time - record.check_in_time
-        record.total_hours = round(time_diff.total_seconds() / 3600, 2)
-    else: record.total_hours = 0
-    db.session.commit()
+    try:
+        record.check_out_time = datetime.now(timezone.utc)
+        if record.check_in_time:
+            # 1. Normalize check-in time: Assume naive database time is UTC
+            check_in_utc = record.check_in_time
+            if check_in_utc.tzinfo is None or check_in_utc.tzinfo.utcoffset(check_in_utc) is None:
+                check_in_utc = check_in_utc.replace(tzinfo=timezone.utc)
 
-    # *** MODIFIED: Convert time to IST for display ***
-    local_tz = pytz.timezone('Asia/Kolkata')
-    utc_check_out = record.check_out_time.replace(tzinfo=timezone.utc)
-    local_check_out = utc_check_out.astimezone(local_tz)
-    check_out_str = local_check_out.strftime("%I:%M %p %Z")
-    display_message = f'Checked out at {check_out_str}. Total Hours: {record.total_hours or 0}'
-    # *** END MODIFICATION ***
+            # 2. check_out_time is already aware (saved as datetime.now(timezone.utc) at line 831)
+            check_out_utc = record.check_out_time
 
-    if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
-        return jsonify({
-            'success': True,
-            'message': display_message, # Use converted message
-            'status': 'checked_out'
-        })
-    flash(display_message, 'success') # Use converted message
-    return redirect(url_for('attendance'))
+            # Now both are timezone-aware (UTC) and can be subtracted
+            time_diff = check_out_utc - check_in_utc
+            record.total_hours = round(time_diff.total_seconds() / 3600, 2)
+        else: record.total_hours = 0
+        db.session.commit()
+
+        # *** MODIFIED: Convert time to IST for display ***
+        local_tz = pytz.timezone('Asia/Kolkata')
+        utc_check_out = record.check_out_time.replace(tzinfo=timezone.utc)
+        local_check_out = utc_check_out.astimezone(local_tz)
+        check_out_str = local_check_out.strftime("%I:%M %p %Z")
+        display_message = f'Checked out at {check_out_str}. Total Hours: {record.total_hours or 0}'
+        # *** END MODIFICATION ***
+
+        if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
+            return jsonify({
+                'success': True,
+                'message': display_message, # Use converted message
+                'status': 'checked_out'
+            })
+        flash(display_message, 'success') # Use converted message
+        return redirect(url_for('attendance'))
+    except Exception as e:
+        db.session.rollback()
+        error_msg = f'Error during check out: {str(e)}'
+        if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
+            return jsonify({'success': False, 'message': error_msg})
+        flash(error_msg, 'danger')
+        return redirect(url_for('attendance'))
 
 # --- EXPORT ATTENDANCE (DETAILED) ROUTE ---
 @app.route('/export_attendance/<int:year>/<int:month>')
@@ -858,7 +935,9 @@ def export_attendance(year, month):
         flash('Unauthorized.', 'danger')
         return redirect(url_for('dashboard'))
 
-    # Fetch all check-in records for the specified month
+    employee_id = request.args.get('employee_id', type=int)
+
+    # Fetch check-in records for the specified month (all employees or specific employee)
     records_query = db.session.query(
         Employee.first_name,
         Employee.last_name,
@@ -870,7 +949,12 @@ def export_attendance(year, month):
     ).join(Attendance, Employee.id == Attendance.employee_id).filter(
         extract('month', Attendance.date) == month,
         extract('year', Attendance.date) == year
-    ).order_by(Employee.first_name, Employee.last_name, Attendance.date)
+    )
+
+    if employee_id:
+        records_query = records_query.filter(Employee.id == employee_id)
+
+    records_query = records_query.order_by(Employee.first_name, Employee.last_name, Attendance.date)
 
     records = records_query.all()
 
@@ -902,10 +986,17 @@ def export_attendance(year, month):
         df = df.infer_objects(copy=False)
         # --- END ADDITION ---
 
-
     output = io.BytesIO()
     writer = pd.ExcelWriter(output, engine='xlsxwriter')
-    sheet_name = f'Attendance_{year}_{month:02d}'
+    if employee_id:
+        employee = Employee.query.get(employee_id)
+        employee_name = f"{employee.first_name}_{employee.last_name}" if employee else "Unknown"
+        sheet_name = f'Attendance_{employee_name}_{year}_{month:02d}'
+        filename = f"attendance_report_{employee_name}_{year}_{month:02d}.xlsx"
+    else:
+        sheet_name = f'Attendance_{year}_{month:02d}'
+        filename = f"attendance_report_{year}_{month:02d}.xlsx"
+
     df.to_excel(writer, sheet_name=sheet_name, index=False)
 
     # Auto-adjust column widths
@@ -914,11 +1005,8 @@ def export_attendance(year, month):
         max_len = max((df[col].astype(str).str.len().max() if not df[col].empty else 0), len(col)) + 2
         worksheet.set_column(i, i, max_len)
 
-
     writer.close()
     output.seek(0)
-
-    filename = f"attendance_report_{year}_{month:02d}.xlsx"
 
     return send_file(
         output,
@@ -928,6 +1016,63 @@ def export_attendance(year, month):
     )
 
 # --- *** END OF MODIFIED ATTENDANCE BLOCK *** ---
+
+# --- HOLIDAY TOGGLE ROUTE ---
+@app.route('/toggle_holiday', methods=['POST'])
+@login_required
+def toggle_holiday():
+    if current_user.role not in ['Admin', 'HR']:
+        return jsonify({'success': False, 'message': 'Permission denied'})
+
+    data = request.get_json()
+    date_str = data.get('date')
+
+    if not date_str:
+        return jsonify({'success': False, 'message': 'Date is required'})
+
+    try:
+        holiday_date = datetime.strptime(date_str, '%Y-%m-%d').date()
+    except ValueError:
+        return jsonify({'success': False, 'message': 'Invalid date format'})
+
+    # Check if holiday already exists
+    existing_holiday = Holiday.query.filter_by(date=holiday_date).first()
+
+    if existing_holiday:
+        # Remove holiday
+        db.session.delete(existing_holiday)
+        db.session.commit()
+        return jsonify({'success': True, 'message': 'Holiday removed', 'action': 'removed'})
+    else:
+        # Add holiday
+        new_holiday = Holiday(date=holiday_date, description='Manual holiday')
+        db.session.add(new_holiday)
+        db.session.commit()
+        return jsonify({'success': True, 'message': 'Holiday added', 'action': 'added'})
+
+# --- END HOLIDAY TOGGLE ROUTE ---
+
+# --- DISMISS NOTIFICATION ROUTE ---
+@app.route('/dismiss_notification/<int:notification_id>', methods=['POST'])
+@login_required
+def dismiss_notification(notification_id):
+    notification = Notification.query.get(notification_id)
+    if not notification:
+        return jsonify({'success': False, 'message': 'Notification not found'})
+
+    # Check if notification belongs to current user
+    if notification.user_id != current_user.id:
+        return jsonify({'success': False, 'message': 'Permission denied'})
+
+    try:
+        notification.is_read = True
+        db.session.commit()
+        return jsonify({'success': True, 'message': 'Notification dismissed'})
+    except Exception as e:
+        db.session.rollback()
+        return jsonify({'success': False, 'message': str(e)})
+
+# --- END DISMISS NOTIFICATION ROUTE ---
 
 
 # --- MODIFIED LEAVE ROUTE ---
@@ -1091,6 +1236,16 @@ def new_query():
             db.session.add(first_reply)
             db.session.commit()
 
+            # Create notification for admin about new query
+            admin_users = User.query.filter_by(role='Admin').all()
+            for admin in admin_users:
+                notification = Notification(
+                    message=f"New query submitted by {current_user.employee.full_name}: {subject}",
+                    user_id=admin.id
+                )
+                db.session.add(notification)
+            db.session.commit()
+
             flash('Your query has been submitted successfully!', 'success')
             return redirect(url_for('queries'))
 
@@ -1146,7 +1301,11 @@ def view_query(query_id):
 
     # GET request: Just display the chat
     # Replies are already sorted by date from the model relationship
-    return render_template('view_query.html', query=query, title=f"Query: {query.subject}")
+    return render_template('view_query.html',
+                           query=query,
+                           title=f"Query: {query.subject}",
+                           datetime=datetime,
+                           timezone=timezone)
 
 @app.route('/queries/status/<int:query_id>', methods=['POST'])
 @login_required
@@ -1180,6 +1339,77 @@ def update_query_status(query_id):
 
 # --- *** END NEW QUERY ROUTES *** ---
 
+# --- NEW REPLY EDIT/DELETE ROUTES ---
+
+@app.route('/queries/reply/edit/<int:reply_id>', methods=['POST'])
+@login_required
+def edit_reply(reply_id):
+    reply = db.session.get(QueryReply, reply_id)
+    if not reply:
+        flash('Reply not found.', 'danger')
+        return redirect(url_for('queries'))
+
+    # Check if user is the author
+    if reply.user_id != current_user.id:
+        flash('You can only edit your own replies.', 'danger')
+        return redirect(url_for('view_query', query_id=reply.query_id))
+
+    # Check if within 1 hour
+    current_time = datetime.now(timezone.utc)
+    created_at_aware = reply.created_at.replace(tzinfo=timezone.utc) if reply.created_at.tzinfo is None else reply.created_at
+    time_diff = current_time - created_at_aware
+    if time_diff.total_seconds() > 3600:  # 1 hour = 3600 seconds
+        flash('You can only edit replies within 1 hour of sending.', 'danger')
+        return redirect(url_for('view_query', query_id=reply.query_id))
+
+    new_message = request.form.get('message')
+    if not new_message:
+        flash('Message cannot be empty.', 'danger')
+        return redirect(url_for('view_query', query_id=reply.query_id))
+
+    try:
+        reply.message = new_message
+        db.session.commit()
+        flash('Reply updated successfully.', 'success')
+    except Exception as e:
+        db.session.rollback()
+        flash(f'Error updating reply: {e}', 'danger')
+
+    return redirect(url_for('view_query', query_id=reply.query_id))
+
+@app.route('/queries/reply/delete/<int:reply_id>', methods=['POST'])
+@login_required
+def delete_reply(reply_id):
+    reply = db.session.get(QueryReply, reply_id)
+    if not reply:
+        flash('Reply not found.', 'danger')
+        return redirect(url_for('queries'))
+
+    # Check if user is the author
+    if reply.user_id != current_user.id:
+        flash('You can only delete your own replies.', 'danger')
+        return redirect(url_for('view_query', query_id=reply.query_id))
+
+    # Check if within 1 hour
+    current_time = datetime.now(timezone.utc)
+    created_at_aware = reply.created_at.replace(tzinfo=timezone.utc) if reply.created_at.tzinfo is None else reply.created_at
+    time_diff = current_time - created_at_aware
+    if time_diff.total_seconds() > 3600:  # 1 hour = 3600 seconds
+        flash('You can only delete replies within 1 hour of sending.', 'danger')
+        return redirect(url_for('view_query', query_id=reply.query_id))
+
+    try:
+        db.session.delete(reply)
+        db.session.commit()
+        flash('Reply deleted successfully.', 'success')
+    except Exception as e:
+        db.session.rollback()
+        flash(f'Error deleting reply: {e}', 'danger')
+
+    return redirect(url_for('view_query', query_id=reply.query_id))
+
+# --- END REPLY EDIT/DELETE ROUTES ---
+
 @app.route('/download_resume/<int:employee_id>')
 @login_required
 def download_resume(employee_id):
@@ -1208,6 +1438,54 @@ def download_resume(employee_id):
 # @app.route('/performance')
 # @login_required
 # def performance(): flash('Under development.', 'info'); return redirect(url_for('dashboard'))
+
+@app.route('/settings')
+@login_required
+def settings():
+    return render_template('settings.html')
+
+@app.route('/change_password', methods=['POST'])
+@login_required
+def change_password():
+    old_password = request.form.get('old_password')
+    new_password = request.form.get('new_password')
+    confirm_password = request.form.get('confirm_password')
+
+    if not old_password or not new_password or not confirm_password:
+        flash('All fields are required.', 'danger')
+        return redirect(url_for('settings'))
+
+    if not current_user.check_password(old_password):
+        flash('Old password is incorrect.', 'danger')
+        return redirect(url_for('settings'))
+
+    if new_password != confirm_password:
+        flash('New passwords do not match.', 'danger')
+        return redirect(url_for('settings'))
+
+    if len(new_password) < 6:
+        flash('New password must be at least 6 characters long.', 'danger')
+        return redirect(url_for('settings'))
+
+    try:
+        current_user.set_password(new_password)
+        db.session.commit()
+
+        # Create activity log for password change
+        activity = Activity(
+            type='password_change',
+            text=f"User {current_user.username} changed their password",
+            user_id=current_user.id
+        )
+        db.session.add(activity)
+        db.session.commit()
+
+        flash('Password changed successfully!', 'success')
+        return redirect(url_for('dashboard'))
+    except Exception as e:
+        db.session.rollback()
+        flash(f'An error occurred: {e}', 'danger')
+        return redirect(url_for('settings'))
 
 @app.route('/reports')
 @login_required

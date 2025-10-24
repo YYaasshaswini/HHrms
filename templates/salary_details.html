@@ -50,6 +50,21 @@
         color: white; /* Default color if needed */
         /* background: var(--color-medium-grey); Re-add if needed */
     }
+
+    /* Mobile Salary Details */
+    @media (max-width: 768px) {
+        .details-grid {
+            grid-template-columns: 1fr;
+            gap: 10px;
+        }
+        .details-grid strong {
+            text-align: left;
+        }
+        .data-table th, .data-table td {
+            padding: 8px;
+            font-size: 0.9em;
+        }
+    }
 </style>
 {% endblock %}
 
@@ -81,7 +96,7 @@
         <strong>Status for Current Month:</strong>
         <span>
             {# Use the status passed from the Python route #}
-            <span class="badge" style="background: {{ 'var(--color-success)' if current_month_status == 'Paid' else 'var(--color-warning)' }}; color: white;">
+            <span class="badge" style="background-color: green; color: white;">
                 {{ current_month_status }} {# This comes from your Python route #}
             </span>
         </span>

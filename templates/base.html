@@ -17,11 +17,20 @@
     body { font-family: Arial, sans-serif; background: var(--color-light-bg); color: var(--color-dark); margin: 0; min-height: 100vh; display: flex; flex-direction: column; }
     main { flex: 1; }
     .container { padding: 20px; max-width: 1200px; margin: 20px auto; background: white; border-radius: 8px; box-shadow: var(--shadow-md); }
+
+    /* Mobile Container */
+    @media (max-width: 768px) {
+        .container {
+            padding: 15px;
+            margin: 10px;
+            border-radius: 4px;
+        }
+    }
     h1, h2 { color: var(--color-dark); border-bottom: 2px solid var(--color-border); padding-bottom: 10px; margin-top: 0; }
 
     /* --- NAVBAR (HEADER) --- */
     .navbar {
-        background-color: #555555; /* Gray color */
+        background-color: #777777; /* Same as logo color */
         color: white;
         padding: 10px 30px;
         display: flex;
@@ -39,6 +48,119 @@
     .navbar .nav-links a:hover { color: var(--color-primary); }
     .navbar .btn-logout { color: white !important; background-color: var(--color-secondary); border-radius: 20px; white-space: nowrap; }
 
+    /* Dropdown Styles */
+    .dropdown {
+        position: relative;
+        display: inline-block;
+    }
+    .dropdown-content {
+        display: none;
+        position: absolute;
+        background-color: var(--color-primary);
+        min-width: 160px;
+        box-shadow: 0px 8px 16px 0px rgba(0,0,0,0.2);
+        z-index: 1;
+        border-radius: 4px;
+        top: 100%;
+        right: 0;
+    }
+    .dropdown-content a {
+        color: black;
+        padding: 12px 16px;
+        text-decoration: none;
+        display: block;
+        border-bottom: 1px solid var(--color-secondary);
+    }
+    .dropdown-content a:last-child {
+        border-bottom: none;
+    }
+    .dropdown-content a:hover {
+        background-color: var(--color-secondary);
+    }
+    .dropdown:hover .dropdown-content {
+        display: block;
+    }
+    .dropdown-toggle {
+        background: none;
+        border: none;
+        color: white;
+        cursor: pointer;
+        padding: 5px 10px;
+        font-size: inherit;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+    }
+    .dropdown-toggle i {
+        font-size: 0.9em;
+    }
+
+    /* Mobile Navbar */
+    .navbar-toggle {
+        display: none;
+        background: none;
+        border: none;
+        color: white;
+        font-size: 1.5em;
+        cursor: pointer;
+        margin-left: auto;
+        order: 2;
+    }
+    .nav-links.mobile-hidden {
+        display: none;
+    }
+    @media (max-width: 768px) {
+        .navbar-toggle {
+            display: block;
+        }
+        .navbar {
+            padding: 10px 15px;
+            flex-wrap: wrap;
+        }
+        .navbar .logo img {
+            height: 50px;
+            width: 120px;
+        }
+        .navbar .nav-links {
+            flex-direction: column;
+            width: 200px;
+            display: none;
+            background-color: #777777;
+            position: absolute;
+            top: 100%;
+            right: 0;
+            z-index: 1000;
+            padding: 10px 0;
+            border-radius: 4px;
+            box-shadow: var(--shadow-md);
+        }
+        .navbar .nav-links.show {
+            display: flex;
+        }
+        .navbar .nav-links a {
+            margin: 5px 15px;
+            padding: 10px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        .navbar .navbar-date {
+            margin-left: 0;
+            margin-bottom: 10px;
+        }
+    }
+
+    /* Laptop/Desktop view: Orange buttons for nav modules */
+    @media (min-width: 769px) {
+        .navbar .nav-links a {
+            background: var(--color-primary);
+            color: white;
+            border-radius: 4px;
+            transition: background 0.3s;
+        }
+        .navbar .nav-links a:hover {
+            background: var(--color-secondary);
+        }
+    }
+
     .form-group { margin-bottom: 15px; } .form-group label { display: block; margin-bottom: 5px; font-weight: 600; }
     .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; }
     .btn { padding: 10px 15px; border: none; border-radius: 4px; cursor: pointer; text-decoration: none; display: inline-block; transition: all 0.3s ease; color: white !important; font-weight: bold; }
@@ -47,6 +169,21 @@
     .alert { padding: 15px; margin-bottom: 20px; border-radius: 4px; font-weight: bold; } .alert-success { background-color: #d4edda; color: #155724; } .alert-danger { background-color: #f8d7da; color: #721c24; } .alert-info { background-color: #d1ecf1; color: #0c5460; }
     .data-table { width: 100%; border-collapse: collapse; margin-top: 20px; } .data-table th, .data-table td { border: 1px solid var(--color-border); padding: 12px; text-align: left; } .data-table th { background: var(--gradient-dark); color: white; } .data-table tr:nth-child(even) { background-color: #f9f9f9; }
 
+    /* Mobile Data Table */
+    @media (max-width: 768px) {
+        .data-table {
+            font-size: 0.9em;
+        }
+        .data-table th, .data-table td {
+            padding: 8px;
+        }
+        .data-table {
+            overflow-x: auto;
+            display: block;
+            white-space: nowrap;
+        }
+    }
+
     /* --- FOOTER --- */
     .footer {
         background: #555555; /* Gray color */
@@ -54,8 +191,24 @@
         padding: 20px;
         text-align: center;
     }
-    .footer .container { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; background: none; box-shadow: none; border: none; padding: 0; }
+    .footer .container { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; background: none; box-shadow: none; border: none; padding: 0; max-width: none; margin: 0; }
     .footer p { margin: 0; } .footer .user-info { display: flex; align-items: center; gap: 10px; }
+
+    /* Mobile Footer */
+    @media (max-width: 768px) {
+        .footer {
+            padding: 15px;
+        }
+        .footer .container {
+            flex-direction: column;
+            gap: 15px;
+            text-align: center;
+        }
+        .footer .user-info {
+            flex-direction: column;
+            gap: 5px;
+        }
+    }
     .badge { padding: 4px 12px; border-radius: 20px; font-size: 0.85em; font-weight: 500; color: white; background: var(--color-medium-grey); }
     .badge-primary { background: var(--gradient-primary); }
     </style>
@@ -70,7 +223,10 @@
                     <img src="{{ url_for('static', filename='logo.jpg') }}" alt="HRMS Logo">
                 </a>
             </div>
-            <div class="nav-links">
+            <button class="navbar-toggle" id="navbar-toggle">
+                <i class="fas fa-bars"></i>
+            </button>
+            <div class="nav-links" id="nav-links">
                 <a href="{{ url_for('dashboard') }}"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
                 {% if current_user.role in ['Admin', 'HR'] %}
                 <a href="{{ url_for('employee_management') }}"><i class="fas fa-users"></i> Employees</a>
@@ -81,13 +237,19 @@
                 {% if current_user.role in ['Admin', 'HR'] %}
                 <a href="{{ url_for('recruitment') }}"><i class="fas fa-user-plus"></i> Recruitment</a>
                 {% endif %}
+                <div class="dropdown">
+                    <button class="dropdown-toggle">
+                        <i class="fas fa-user"></i> {{ current_user.username }} <i class="fas fa-caret-down"></i>
+                    </button>
+                    <div class="dropdown-content">
+                        <a href="{{ url_for('settings') }}"><i class="fas fa-cog"></i> Settings</a>
+                        <a href="{{ url_for('logout') }}"><i class="fas fa-sign-out-alt"></i> Logout</a>
+                    </div>
+                </div>
                 <span class="navbar-date">
                     <i class="fas fa-calendar-day"></i>
                     <span>{{ current_date.strftime('%A, %B %d') }}</span>
                 </span>
-                <a href="{{ url_for('logout') }}" class="btn-logout">
-                    <i class="fas fa-sign-out-alt"></i> Logout ({{ current_user.username }})
-                </a>
             </div>
         </nav>
     </header>
@@ -123,6 +285,35 @@
     {% endif %}
 
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script>
+        // Mobile navbar toggle
+        document.addEventListener('DOMContentLoaded', function() {
+            const toggleBtn = document.getElementById('navbar-toggle');
+            const navLinks = document.getElementById('nav-links');
+            if (toggleBtn && navLinks) {
+                toggleBtn.addEventListener('click', function() {
+                    navLinks.classList.toggle('show');
+                });
+            }
+
+            // Dropdown toggle for user menu
+            const dropdownToggle = document.querySelector('.dropdown-toggle');
+            const dropdownContent = document.querySelector('.dropdown-content');
+            if (dropdownToggle && dropdownContent) {
+                dropdownToggle.addEventListener('click', function(event) {
+                    event.preventDefault();
+                    dropdownContent.style.display = dropdownContent.style.display === 'block' ? 'none' : 'block';
+                });
+
+                // Close dropdown when clicking outside
+                document.addEventListener('click', function(event) {
+                    if (!dropdownToggle.contains(event.target) && !dropdownContent.contains(event.target)) {
+                        dropdownContent.style.display = 'none';
+                    }
+                });
+            }
+        });
+    </script>
     {% block scripts %}{% endblock %}
 </body>
 </html>

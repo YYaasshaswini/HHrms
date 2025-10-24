@@ -1,7 +1,7 @@
 from flask_sqlalchemy import SQLAlchemy
 from flask_login import UserMixin
 from werkzeug.security import generate_password_hash, check_password_hash
-from datetime import datetime
+from datetime import datetime, timezone
 
 db = SQLAlchemy()
 
@@ -15,6 +15,9 @@ class User(UserMixin, db.Model):
 
     # *** ADDED: Relationship to QueryReply ***
     query_replies = db.relationship('QueryReply', backref='author', lazy=True)
+
+    # *** ADDED: Relationship to Notification ***
+    notifications = db.relationship('Notification', backref='user', lazy=True)
 
     def set_password(self, password):
         self.password_hash = generate_password_hash(password)
@@ -68,8 +71,8 @@ class Attendance(db.Model):
     # Foreign Key to link to the Employee profile
     employee_id = db.Column(db.Integer, db.ForeignKey('employee.id'), nullable=False)
     
-    date = db.Column(db.Date, nullable=False, default=lambda: datetime.utcnow().date())
-    check_in_time = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
+    date = db.Column(db.Date, nullable=False, default=lambda: datetime.now(timezone.utc).date())
+    check_in_time = db.Column(db.DateTime, nullable=False, default=datetime.now(timezone.utc))
     check_out_time = db.Column(db.DateTime, nullable=True)
     total_hours = db.Column(db.Float, nullable=True) # Stored in hours
 
@@ -86,7 +89,7 @@ class LeaveRequest(db.Model):
     end_date = db.Column(db.Date, nullable=False)
     reason = db.Column(db.Text, nullable=False)
     status = db.Column(db.String(50), default='Pending')
-    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    created_at = db.Column(db.DateTime, default=datetime.now(timezone.utc))
 
     def __repr__(self):
         return f'<LeaveRequest by {self.employee_id} ({self.status})>'
@@ -99,7 +102,7 @@ class Query(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     subject = db.Column(db.String(255), nullable=False)
     status = db.Column(db.String(50), nullable=False, default='Open') # e.g., Open, In Progress, Closed
-    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    created_at = db.Column(db.DateTime, default=datetime.now(timezone.utc))
     
     # Foreign Key to link to the employee who started it
     employee_id = db.Column(db.Integer, db.ForeignKey('employee.id'), nullable=False)
@@ -114,7 +117,7 @@ class QueryReply(db.Model):
     """Represents a single message within a query thread."""
     id = db.Column(db.Integer, primary_key=True)
     message = db.Column(db.Text, nullable=False)
-    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    created_at = db.Column(db.DateTime, default=datetime.now(timezone.utc))
 
     # Foreign Key to link to the main query thread
     query_id = db.Column(db.Integer, db.ForeignKey('query.id'), nullable=False)
@@ -134,3 +137,25 @@ class Holiday(db.Model):
 
     def __repr__(self):
         return f'<Holiday {self.date}>'
+
+class Activity(db.Model):
+    """Activity log for daily activities."""
+    id = db.Column(db.Integer, primary_key=True)
+    type = db.Column(db.String(50), nullable=False)  # e.g., 'password_change', 'attendance', 'query'
+    text = db.Column(db.Text, nullable=False)
+    time = db.Column(db.DateTime, default=datetime.now(timezone.utc))
+    user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=True)  # Optional, for user-specific activities
+
+    def __repr__(self):
+        return f'<Activity {self.id}: {self.type} - {self.text[:50]}...>'
+
+class Notification(db.Model):
+    """Notifications for admin alerts."""
+    id = db.Column(db.Integer, primary_key=True)
+    message = db.Column(db.Text, nullable=False)
+    user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)
+    created_at = db.Column(db.DateTime, default=datetime.now(timezone.utc))
+    is_read = db.Column(db.Boolean, default=False)
+
+    def __repr__(self):
+        return f'<Notification {self.id}: {self.message[:50]}...>'

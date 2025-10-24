@@ -38,6 +38,15 @@
             border-radius: 10px;
             overflow: hidden; /* Important for tab design */
         }
+
+        /* Mobile Login Box */
+        @media (max-width: 480px) {
+            .login-box {
+                max-width: 90%;
+                margin: 10px;
+                border-radius: 5px;
+            }
+        }
         
         /* --- TABS --- */
         .tab-container {
@@ -69,8 +78,25 @@
             text-align: center;
         }
 
+        /* Mobile Login Form */
+        @media (max-width: 480px) {
+            .login-form-content {
+                padding: 20px;
+            }
+        }
+
         .login-form-content .logo {
             margin-bottom: 30px;
+        }
+
+        /* Mobile Logo */
+        @media (max-width: 480px) {
+            .login-form-content .logo {
+                margin-bottom: 20px;
+            }
+            .login-form-content .logo img {
+                height: 60px;
+            }
         }
         
         .login-form-content .logo img {
@@ -81,6 +107,13 @@
         .input-group {
             position: relative;
             margin-bottom: 30px;
+        }
+
+        /* Mobile Input Group */
+        @media (max-width: 480px) {
+            .input-group {
+                margin-bottom: 20px;
+            }
         }
 
         .input-group input {
@@ -112,6 +145,15 @@
             width: 100%;
             border-radius: 5px;
             font-weight: bold;
+        }
+
+        /* Mobile Button */
+        @media (max-width: 480px) {
+            .btn-submit {
+                padding: 10px 15px;
+                font-size: 14px;
+                margin-top: 15px;
+            }
         }
 
         .btn-submit:hover {
