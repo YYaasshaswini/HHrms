@@ -10,43 +10,56 @@
     <link rel="icon" type="image/x-icon" href="{{ url_for('static', filename='favicon.ico') }}">
     <style>
     :root {
-        --color-primary: #f39c12; --color-secondary: #e67e22; --color-dark: #34495e; --color-medium-grey: #7f8c8d; --color-light-bg: #ecf0f1; --color-border: #bdc3c7; --color-success: #27ae60; --color-danger: #c0392b;
+        --color-primary: #f39c12; --color-secondary: #e67e22; --color-dark: #4b4d50; --color-medium-grey: #5f6464; --color-light-bg: #ecf0f1; --color-border: #bdc3c7; --color-success: #27ae60; --color-danger: #c0392b;
         --gradient-primary: linear-gradient(135deg, #f5b041 0%, #f39c12 100%); --gradient-dark: linear-gradient(135deg, #4a637b 0%, #34495e 100%); --gradient-danger: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%); --gradient-success: linear-gradient(135deg, #2ecc71 0%, #27ae60 100%);
         --shadow-sm: 0 2px 4px rgba(0,0,0,0.08); --shadow-md: 0 4px 8px rgba(0,0,0,0.1); --shadow-lg: 0 8px 16px rgba(0,0,0,0.12);
     }
     body { font-family: Arial, sans-serif; background: var(--color-light-bg); color: var(--color-dark); margin: 0; min-height: 100vh; display: flex; flex-direction: column; }
     main { flex: 1; }
-    .container { padding: 20px; max-width: 1200px; margin: 20px auto; background: white; border-radius: 8px; box-shadow: var(--shadow-md); }
+    .container { padding: 20px; max-width: 1400px; margin: 20px auto; background: white; border-radius: 8px; box-shadow: var(--shadow-lg); }
 
     /* Mobile Container */
-    @media (max-width: 768px) {
+    @media (max-width: 1024px) {
         .container {
             padding: 15px;
-            margin: 10px;
-            border-radius: 4px;
+            margin: 15px;
+            border-radius: 6px;
+            max-width: 1000px;
         }
     }
-    h1, h2 { color: var(--color-dark); border-bottom: 2px solid var(--color-border); padding-bottom: 10px; margin-top: 0; }
+
+    /* Tablet Container */
+    @media (max-width: 768px) {
+        .container {
+            padding: 12px;
+            margin: 12px;
+            border-radius: 5px;
+            max-width: 100%;
+        }
+    }
+    h1, h2 { color: var(--color-dark); border-bottom: 2px solid var(--color-border); padding-bottom: 8px; margin-top: 0; font-size: 1.4em; }
 
     /* --- NAVBAR (HEADER) --- */
     .navbar {
-        background-color: #777777; /* Same as logo color */
+        background-color: #717070; /* Same as logo color */
         color: white;
-        padding: 10px 30px;
+        padding: 2px 30px;
+        height: 84px;
         display: flex;
         justify-content: space-between;
         align-items: center;
         gap: 20px;
     }
     .navbar .logo img {
-        height: 65px; /* Increased logo size */
-        width: 150px;
+        height: 120px; /* Increased logo size for desktop */
+        width: 250px;
+        margin-top: 20px; /* Move logo down slightly */
     }
     .navbar .nav-links { display: flex; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
-    .navbar .navbar-date { color: var(--color-light-bg); margin-left: 20px; font-weight: 500; display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
-    .navbar .nav-links a { color: var(--color-light-bg); text-decoration: none; margin-left: 20px; padding: 5px 10px; transition: color 0.3s; }
+    .navbar .navbar-date { color: var(--color-light-bg); margin-left: 15px; font-weight: 500; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; font-size: 0.9em; }
+    .navbar .nav-links a { color: var(--color-light-bg); text-decoration: none; margin-left: 15px; padding: 6px 12px; transition: color 0.3s; font-size: 1em; }
     .navbar .nav-links a:hover { color: var(--color-primary); }
-    .navbar .btn-logout { color: white !important; background-color: var(--color-secondary); border-radius: 20px; white-space: nowrap; }
+    .navbar .btn-logout { color: white !important; background-color: var(--color-secondary); border-radius: 15px; white-space: nowrap; }
 
     /* Dropdown Styles */
     .dropdown {
@@ -57,19 +70,20 @@
         display: none;
         position: absolute;
         background-color: var(--color-primary);
-        min-width: 160px;
-        box-shadow: 0px 8px 16px 0px rgba(0,0,0,0.2);
+        min-width: 140px;
+        box-shadow: 0px 6px 12px 0px rgba(0,0,0,0.2);
         z-index: 1;
-        border-radius: 4px;
+        border-radius: 3px;
         top: 100%;
         right: 0;
     }
     .dropdown-content a {
         color: black;
-        padding: 12px 16px;
+        padding: 10px 14px;
         text-decoration: none;
         display: block;
         border-bottom: 1px solid var(--color-secondary);
+        font-size: 0.9em;
     }
     .dropdown-content a:last-child {
         border-bottom: none;
@@ -85,14 +99,14 @@
         border: none;
         color: white;
         cursor: pointer;
-        padding: 5px 10px;
+        padding: 4px 8px;
         font-size: inherit;
         display: flex;
         align-items: center;
-        gap: 5px;
+        gap: 4px;
     }
     .dropdown-toggle i {
-        font-size: 0.9em;
+        font-size: 0.8em;
     }
 
     /* Mobile Navbar */
@@ -101,7 +115,7 @@
         background: none;
         border: none;
         color: white;
-        font-size: 1.5em;
+        font-size: 1.3em;
         cursor: pointer;
         margin-left: auto;
         order: 2;
@@ -109,7 +123,7 @@
     .nav-links.mobile-hidden {
         display: none;
     }
-    @media (max-width: 768px) {
+    @media (max-width: 1024px) {
         .navbar-toggle {
             display: block;
         }
@@ -118,61 +132,75 @@
             flex-wrap: wrap;
         }
         .navbar .logo img {
-            height: 50px;
-            width: 120px;
+            height: 80px;
+            width: 110px;
         }
         .navbar .nav-links {
             flex-direction: column;
-            width: 200px;
+            width: 220px;
             display: none;
             background-color: #777777;
             position: absolute;
             top: 100%;
             right: 0;
             z-index: 1000;
-            padding: 10px 0;
-            border-radius: 4px;
-            box-shadow: var(--shadow-md);
+            padding: 12px 0;
+            border-radius: 5px;
+            box-shadow: var(--shadow-lg);
         }
         .navbar .nav-links.show {
             display: flex;
         }
         .navbar .nav-links a {
-            margin: 5px 15px;
+            margin: 6px 15px;
             padding: 10px;
             border-bottom: 1px solid rgba(255,255,255,0.1);
+            font-size: 0.9em;
         }
         .navbar .navbar-date {
             margin-left: 0;
-            margin-bottom: 10px;
+            margin-bottom: 12px;
+            font-size: 0.8em;
         }
     }
 
     /* Laptop/Desktop view: Orange buttons for nav modules */
-    @media (min-width: 769px) {
+    @media (min-width: 1025px) {
         .navbar .nav-links a {
             background: var(--color-primary);
             color: white;
-            border-radius: 4px;
+            border-radius: 5px;
             transition: background 0.3s;
+            font-weight: 600;
+            font-size: 0.95em;
         }
         .navbar .nav-links a:hover {
             background: var(--color-secondary);
+            transform: translateY(-1px);
         }
     }
 
-    .form-group { margin-bottom: 15px; } .form-group label { display: block; margin-bottom: 5px; font-weight: 600; }
-    .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; }
-    .btn { padding: 10px 15px; border: none; border-radius: 4px; cursor: pointer; text-decoration: none; display: inline-block; transition: all 0.3s ease; color: white !important; font-weight: bold; }
+    .form-group { margin-bottom: 15px; } .form-group label { display: block; margin-bottom: 6px; font-weight: 600; font-size: 1em; }
+    .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 10px; border: 2px solid #ddd; border-radius: 5px; box-sizing: border-box; font-size: 0.95em; }
+    .btn { padding: 10px 16px; border: none; border-radius: 5px; cursor: pointer; text-decoration: none; display: inline-block; transition: all 0.3s ease; color: white !important; font-weight: bold; font-size: 1em; }
     .btn-primary { background: var(--gradient-primary); } .btn-success { background: var(--gradient-success); } .btn-danger { background: var(--gradient-danger); }
     .btn:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
-    .alert { padding: 15px; margin-bottom: 20px; border-radius: 4px; font-weight: bold; } .alert-success { background-color: #d4edda; color: #155724; } .alert-danger { background-color: #f8d7da; color: #721c24; } .alert-info { background-color: #d1ecf1; color: #0c5460; }
-    .data-table { width: 100%; border-collapse: collapse; margin-top: 20px; } .data-table th, .data-table td { border: 1px solid var(--color-border); padding: 12px; text-align: left; } .data-table th { background: var(--gradient-dark); color: white; } .data-table tr:nth-child(even) { background-color: #f9f9f9; }
+    .alert { padding: 15px; margin-bottom: 20px; border-radius: 5px; font-weight: bold; font-size: 1em; } .alert-success { background-color: #d4edda; color: #155724; } .alert-danger { background-color: #f8d7da; color: #721c24; } .alert-info { background-color: #d1ecf1; color: #0c5460; }
+    .data-table { width: 100%; border-collapse: collapse; margin-top: 20px; font-size: 1em; } .data-table th, .data-table td { border: 2px solid var(--color-border); padding: 12px; text-align: left; } .data-table th { background: var(--gradient-dark); color: white; font-weight: 600; } .data-table tr:nth-child(even) { background-color: #f9f9f9; }
 
     /* Mobile Data Table */
+    @media (max-width: 1024px) {
+        .data-table {
+            font-size: 0.95em;
+        }
+        .data-table th, .data-table td {
+            padding: 10px;
+        }
+    }
+
     @media (max-width: 768px) {
         .data-table {
-            font-size: 0.9em;
+            font-size: 0.85em;
         }
         .data-table th, .data-table td {
             padding: 8px;
@@ -190,12 +218,13 @@
         color: var(--color-light-bg);
         padding: 20px;
         text-align: center;
+        font-size: 1em;
     }
-    .footer .container { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; background: none; box-shadow: none; border: none; padding: 0; max-width: none; margin: 0; }
-    .footer p { margin: 0; } .footer .user-info { display: flex; align-items: center; gap: 10px; }
+    .footer .container { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; background: none; box-shadow: none; border: none; padding: 0; max-width: none; margin: 0; }
+    .footer p { margin: 0; } .footer .user-info { display: flex; align-items: center; gap: 8px; }
 
     /* Mobile Footer */
-    @media (max-width: 768px) {
+    @media (max-width: 1024px) {
         .footer {
             padding: 15px;
         }
@@ -206,11 +235,114 @@
         }
         .footer .user-info {
             flex-direction: column;
-            gap: 5px;
+            gap: 8px;
         }
     }
-    .badge { padding: 4px 12px; border-radius: 20px; font-size: 0.85em; font-weight: 500; color: white; background: var(--color-medium-grey); }
+
+    @media (max-width: 768px) {
+        .footer {
+            padding: 12px;
+        }
+        .footer .container {
+            flex-direction: column;
+            gap: 12px;
+            text-align: center;
+        }
+        .footer .user-info {
+            flex-direction: column;
+            gap: 4px;
+        }
+    }
+    .badge { padding: 5px 12px; border-radius: 20px; font-size: 0.85em; font-weight: 600; color: white; background: var(--color-medium-grey); }
     .badge-primary { background: var(--gradient-primary); }
+
+    /* Notification Styles */
+    .notification-badge {
+        position: absolute;
+        top: -8px;
+        right: -8px;
+        background: #ff4444;
+        color: white;
+        border-radius: 50%;
+        padding: 2px 6px;
+        font-size: 0.7em;
+        font-weight: bold;
+        min-width: 18px;
+        text-align: center;
+        border: 2px solid #757474;
+    }
+    .notification-count {
+        background: #ff4444;
+        color: white;
+        border-radius: 10px;
+        padding: 1px 5px;
+        font-size: 0.7em;
+        font-weight: bold;
+        margin-left: 5px;
+    }
+    .notifications-panel {
+        position: fixed;
+        top: 70px;
+        right: 20px;
+        width: 350px;
+        max-height: 400px;
+        background: white;
+        border-radius: 8px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        z-index: 1001;
+        display: none;
+        overflow: hidden;
+    }
+    .notifications-header {
+        background: var(--gradient-primary);
+        color: white;
+        padding: 15px;
+        font-weight: bold;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    .notifications-body {
+        max-height: 300px;
+        overflow-y: auto;
+    }
+    .notification-item {
+        padding: 12px 15px;
+        border-bottom: 1px solid #eee;
+        cursor: pointer;
+        transition: background 0.2s;
+    }
+    .notification-item:hover {
+        background: #f8f9fa;
+    }
+    .notification-item.unread {
+        background: #fff3cd;
+        border-left: 4px solid #ffc107;
+    }
+    .notification-message {
+        font-size: 0.9em;
+        margin-bottom: 5px;
+    }
+    .notification-time {
+        font-size: 0.8em;
+        color: #666;
+    }
+    .notifications-footer {
+        padding: 10px 15px;
+        background: #f8f9fa;
+        text-align: center;
+        border-top: 1px solid #eee;
+    }
+    .notifications-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0,0,0,0.3);
+        z-index: 1000;
+        display: none;
+    }
     </style>
     {% block head %}{% endblock %}
 </head>
@@ -220,7 +352,7 @@
         <nav class="navbar">
             <div class="logo">
                 <a href="{{ url_for('dashboard') }}">
-                    <img src="{{ url_for('static', filename='logo.jpg') }}" alt="HRMS Logo">
+                    <img src="{{ url_for('static', filename='logo.png') }}" alt="HRMS Logo">
                 </a>
             </div>
             <button class="navbar-toggle" id="navbar-toggle">
@@ -228,20 +360,42 @@
             </button>
             <div class="nav-links" id="nav-links">
                 <a href="{{ url_for('dashboard') }}"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+    <!-- Notifications Panel -->
+    <div class="notifications-overlay" id="notifications-overlay"></div>
+    <div class="notifications-panel" id="notifications-panel">
+        <div class="notifications-header">
+            <span>Notifications</span>
+            <button onclick="toggleNotifications()" style="background: none; border: none; color: white; font-size: 1.2em; cursor: pointer;">&times;</button>
+        </div>
+        <div class="notifications-body" id="notifications-body">
+            <div class="notification-item">
+                <div class="notification-message">Loading notifications...</div>
+            </div>
+        </div>
+        <div class="notifications-footer">
+            <a href="#" onclick="markAllAsRead(); return false;" style="color: #f39c12; text-decoration: none; font-size: 0.9em;">Mark all as read</a>
+        </div>
+    </div>
                 {% if current_user.role in ['Admin', 'HR'] %}
                 <a href="{{ url_for('employee_management') }}"><i class="fas fa-users"></i> Employees</a>
                 {% endif %}
                 <a href="{{ url_for('attendance') }}"><i class="fas fa-clock"></i> Attendance</a>
                 <a href="{{ url_for('leave_management') }}"><i class="fas fa-calendar-alt"></i> Leave</a>
                 <a href="{{ url_for('queries') }}"><i class="fas fa-comments"></i> Queries</a>
-                {% if current_user.role in ['Admin', 'HR'] %}
-                <a href="{{ url_for('recruitment') }}"><i class="fas fa-user-plus"></i> Recruitment</a>
-                {% endif %}
                 <div class="dropdown">
                     <button class="dropdown-toggle">
                         <i class="fas fa-user"></i> {{ current_user.username }} <i class="fas fa-caret-down"></i>
+                        {% set unread_count = current_user.notifications|selectattr('is_read', 'equalto', False)|list|length %}
+                        {% if unread_count > 0 %}
+                        <span class="notification-badge">{{ unread_count }}</span>
+                        {% endif %}
                     </button>
                     <div class="dropdown-content">
+                        <a href="#" onclick="toggleNotifications(); return false;"><i class="fas fa-bell"></i> Notifications
+                            {% if unread_count > 0 %}
+                            <span class="notification-count">{{ unread_count }}</span>
+                            {% endif %}
+                        </a>
                         <a href="{{ url_for('settings') }}"><i class="fas fa-cog"></i> Settings</a>
                         <a href="{{ url_for('logout') }}"><i class="fas fa-sign-out-alt"></i> Logout</a>
                     </div>
@@ -312,6 +466,125 @@
                     }
                 });
             }
+        });
+
+        // Notifications functionality
+        function toggleNotifications() {
+            const panel = document.getElementById('notifications-panel');
+            const overlay = document.getElementById('notifications-overlay');
+
+            if (panel.style.display === 'block') {
+                panel.style.display = 'none';
+                overlay.style.display = 'none';
+            } else {
+                loadNotifications();
+                panel.style.display = 'block';
+                overlay.style.display = 'block';
+            }
+        }
+
+        function loadNotifications() {
+            fetch('/get_notifications')
+                .then(response => response.json())
+                .then(data => {
+                    const body = document.getElementById('notifications-body');
+                    body.innerHTML = '';
+
+                    if (data.notifications.length === 0) {
+                        body.innerHTML = '<div class="notification-item"><div class="notification-message">No notifications</div></div>';
+                        return;
+                    }
+
+                    data.notifications.forEach(notification => {
+                        const item = document.createElement('div');
+                        item.className = `notification-item ${!notification.is_read ? 'unread' : ''}`;
+                        item.onclick = () => markAsRead(notification.id);
+
+                        const messageDiv = document.createElement('div');
+                        messageDiv.className = 'notification-message';
+                        messageDiv.textContent = notification.message;
+
+                        const timeDiv = document.createElement('div');
+                        timeDiv.className = 'notification-time';
+                        timeDiv.textContent = new Date(notification.created_at).toLocaleString();
+
+                        item.appendChild(messageDiv);
+                        item.appendChild(timeDiv);
+                        body.appendChild(item);
+                    });
+                })
+                .catch(error => console.error('Error loading notifications:', error));
+        }
+
+        function markAsRead(notificationId) {
+            fetch(`/dismiss_notification/${notificationId}`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    loadNotifications();
+                    updateNotificationBadge();
+                }
+            })
+            .catch(error => console.error('Error marking notification as read:', error));
+        }
+
+        function markAllAsRead() {
+            fetch('/mark_all_notifications_read', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    loadNotifications();
+                    updateNotificationBadge();
+                }
+            })
+            .catch(error => console.error('Error marking all notifications as read:', error));
+        }
+
+        function updateNotificationBadge() {
+            fetch('/get_notification_count')
+                .then(response => response.json())
+                .then(data => {
+                    const badge = document.querySelector('.notification-badge');
+                    const count = document.querySelector('.notification-count');
+
+                    if (data.count > 0) {
+                        if (badge) badge.textContent = data.count;
+                        if (count) count.textContent = data.count;
+                        if (badge) badge.style.display = 'inline-block';
+                        if (count) count.style.display = 'inline-block';
+                    } else {
+                        if (badge) badge.style.display = 'none';
+                        if (count) count.style.display = 'none';
+                    }
+                })
+                .catch(error => console.error('Error updating notification badge:', error));
+        }
+
+        // Close notifications when clicking overlay
+        document.addEventListener('click', function(event) {
+            const panel = document.getElementById('notifications-panel');
+            const overlay = document.getElementById('notifications-overlay');
+            const dropdown = document.querySelector('.dropdown-content');
+
+            if (overlay && event.target === overlay) {
+                panel.style.display = 'none';
+                overlay.style.display = 'none';
+            }
+        });
+
+        // Update notification badge on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            updateNotificationBadge();
         });
     </script>
     {% block scripts %}{% endblock %}

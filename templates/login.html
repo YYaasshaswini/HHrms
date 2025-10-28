@@ -21,7 +21,7 @@
         }
 
         .login-wrapper {
-            background: linear-gradient(-45deg, #000000, #111111, #000000, #222222);
+            background: linear-gradient(-45deg, #3f3e3e, #0f0f0f, #f58804);
             background-size: 400% 400%;
             animation: backgroundShift 10s ease infinite;
             min-height: 100vh;
@@ -32,19 +32,19 @@
 
         .login-box {
             width: 100%;
-            max-width: 400px;
+            max-width: 350px;
             background: white;
-            box-shadow: 0 15px 25px rgba(0,0,0,0.6);
-            border-radius: 10px;
+            box-shadow: 0 12px 20px rgba(0,0,0,0.6);
+            border-radius: 8px;
             overflow: hidden; /* Important for tab design */
         }
 
         /* Mobile Login Box */
         @media (max-width: 480px) {
             .login-box {
-                max-width: 90%;
-                margin: 10px;
-                border-radius: 5px;
+                max-width: 85%;
+                margin: 8px;
+                border-radius: 4px;
             }
         }
         
@@ -56,15 +56,15 @@
 
         .tab-btn {
             width: 50%;
-            padding: 15px;
+            padding: 12px;
             cursor: pointer;
             border: none;
             background-color: transparent;
             color: rgba(255, 165, 0, 0.7);
-            font-size: 1em;
+            font-size: 0.9em;
             font-weight: bold;
             transition: all 0.3s ease;
-            border-bottom: 3px solid transparent;
+            border-bottom: 2px solid transparent;
         }
 
         .tab-btn.active {
@@ -74,52 +74,51 @@
         /* --- END TABS --- */
 
         .login-form-content {
-            padding: 40px;
+            padding: 30px;
             text-align: center;
         }
 
         /* Mobile Login Form */
         @media (max-width: 480px) {
             .login-form-content {
-                padding: 20px;
+                padding: 15px;
             }
         }
 
         .login-form-content .logo {
-            margin-bottom: 30px;
+            margin-bottom: 20px;
         }
 
         /* Mobile Logo */
         @media (max-width: 480px) {
             .login-form-content .logo {
-                margin-bottom: 20px;
+                margin-bottom: 15px;
             }
             .login-form-content .logo img {
-                height: 60px;
+                height: 50px;
             }
         }
-        
+
         .login-form-content .logo img {
-            /* CHANGED: Increased logo size */
-            height: 80px; 
+            height: 80px;
         }
 
         .input-group {
             position: relative;
-            margin-bottom: 30px;
+            margin-bottom: 20px;
         }
 
         /* Mobile Input Group */
         @media (max-width: 480px) {
             .input-group {
-                margin-bottom: 20px;
+                margin-bottom: 15px;
             }
         }
 
         .input-group input {
             width: 100%;
-            padding: 10px 0;
-            font-size: 16px;
+            padding: 8px 0;
+            font-size: 14px;
             color: orange;
             border: none;
             border-bottom: 2px solid orange;
@@ -132,27 +131,27 @@
         }
 
         .btn-submit {
-            padding: 12px 20px;
+            padding: 10px 16px;
             color: orange;
-            font-size: 16px;
+            font-size: 14px;
             text-transform: uppercase;
             transition: .5s;
-            margin-top: 20px;
-            letter-spacing: 2px;
+            margin-top: 15px;
+            letter-spacing: 1px;
             border: 2px solid orange;
             background: orange;
             cursor: pointer;
             width: 100%;
-            border-radius: 5px;
+            border-radius: 4px;
             font-weight: bold;
         }
 
         /* Mobile Button */
         @media (max-width: 480px) {
             .btn-submit {
-                padding: 10px 15px;
-                font-size: 14px;
-                margin-top: 15px;
+                padding: 8px 12px;
+                font-size: 12px;
+                margin-top: 12px;
             }
         }
 
@@ -162,10 +161,11 @@
         }
         
         .alert {
-            padding: 10px;
-            margin-bottom: 20px;
-            border-radius: 4px;
+            padding: 8px;
+            margin-bottom: 15px;
+            border-radius: 3px;
             font-weight: bold;
+            font-size: 0.9em;
             background-color: #f8d7da;
             color: orange;
             text-align: left;
@@ -174,7 +174,7 @@
 </head>
 <body>
     <div class="login-wrapper">
-        <div class="login-box">
+        <div class="login-box" id="employee-form">
 
             <div class="tab-container">
                 <button class="tab-btn active" data-role="Employee">Employee</button>
@@ -205,6 +205,44 @@
                     <div class="input-group">
                         <input type="password" name="password" placeholder="Password" required>
                     </div>
+                    <div class="input-group">
+                        <input type="text" name="work_description" placeholder="Enter ur Todays work" required>
+                    </div>
+                    <button type="submit" class="btn-submit">Login</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="login-box" id="admin-form" style="display: none;">
+            <div class="tab-container">
+                <button class="tab-btn" data-role="Employee">Employee</button>
+                <button class="tab-btn active" data-role="Admin">Admin & HR</button>
+            </div>
+
+            <div class="login-form-content">
+                <div class="logo">
+                    <img src="{{ url_for('static', filename='loginlogo.jpg') }}" alt="Logo">
+                </div>
+
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        {% for category, message in messages %}
+                            {% if category == 'danger' %}
+                                <div class="alert">{{ message }}</div>
+                            {% endif %}
+                        {% endfor %}
+                    {% endif %}
+                {% endwith %}
+
+                <form method="POST">
+                    <input type="hidden" id="login_role_admin" name="role" value="Admin">
+
+                    <div class="input-group">
+                        <input type="text" id="username_field_admin" name="username" placeholder="Admin Username" required>
+                    </div>
+                    <div class="input-group">
+                        <input type="password" name="password" placeholder="Password" required>
+                    </div>
                     <button type="submit" class="btn-submit">Login</button>
                 </form>
             </div>
@@ -214,8 +252,12 @@
     <script>
         document.addEventListener('DOMContentLoaded', function() {
             const tabs = document.querySelectorAll('.tab-btn');
-            const roleInput = document.getElementById('login_role');
-            const usernameField = document.getElementById('username_field');
+            const employeeForm = document.getElementById('employee-form');
+            const adminForm = document.getElementById('admin-form');
+            const roleInputEmployee = document.getElementById('login_role');
+            const roleInputAdmin = document.getElementById('login_role_admin');
+            const usernameFieldEmployee = document.getElementById('username_field');
+            const usernameFieldAdmin = document.getElementById('username_field_admin');
 
             tabs.forEach(tab => {
                 tab.addEventListener('click', function() {
@@ -226,14 +268,17 @@
                     // Get selected role from data attribute
                     const selectedRole = this.getAttribute('data-role');
 
-                    // Update the hidden input value
-                    roleInput.value = selectedRole;
-
-                    // (Optional UX) Update placeholder text
+                    // Show/hide forms based on selected role
                     if (selectedRole === 'Admin') {
-                        usernameField.placeholder = 'Admin Username';
+                        employeeForm.style.display = 'none';
+                        adminForm.style.display = 'block';
+                        roleInputAdmin.value = selectedRole;
+                        usernameFieldAdmin.placeholder = 'Admin Username';
                     } else {
-                        usernameField.placeholder = 'Employee Username';
+                        adminForm.style.display = 'none';
+                        employeeForm.style.display = 'block';
+                        roleInputEmployee.value = selectedRole;
+                        usernameFieldEmployee.placeholder = 'Employee Username';
                     }
                 });
             });

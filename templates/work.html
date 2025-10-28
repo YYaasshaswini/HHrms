@@ -1,0 +1,173 @@
+{% extends "base.html" %}
+{% block title %}Employee Work Entries{% endblock %}
+
+{% block head %}
+<style>
+   /* Live Clock Styles */
+   .live-clock {
+       position: absolute;
+       top: 0;
+       right: 0;
+       background: var(--color-primary);
+       color: white;
+       padding: 5px 10px;
+       border-radius: 5px;
+       font-size: 1em;
+       font-weight: bold;
+       box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+   }
+
+   .date-display {
+       font-size: 0.8em;
+       opacity: 0.9;
+   }
+
+   .time-display {
+       font-size: 0.9em;
+   }
+
+   .welcome-section {
+       margin-bottom: 15px;
+       position: relative;
+   }
+
+   .welcome-section h1 {
+       margin-bottom: 5px;
+       font-size: 1.4em;
+   }
+
+   /* Date selector styles */
+   .date-selector {
+       margin-bottom: 15px;
+       text-align: center;
+   }
+
+   .date-selector form {
+       display: inline-block;
+   }
+
+   .date-selector label {
+       margin-right: 8px;
+       font-weight: bold;
+       font-size: 0.9em;
+   }
+
+   .date-selector input, .date-selector button {
+       padding: 5px;
+       border: 1px solid #ccc;
+       border-radius: 3px;
+       font-size: 0.9em;
+   }
+
+   .date-selector button {
+       margin-left: 8px;
+       background: var(--gradient-primary);
+       color: white;
+       border: none;
+       cursor: pointer;
+   }
+
+   .date-selector button:hover {
+       background: var(--gradient-dark);
+   }
+
+   @media (max-width: 768px) {
+       .date-selector form {
+           display: flex;
+           flex-direction: column;
+           align-items: center;
+       }
+       .date-selector label {
+           margin-bottom: 8px;
+           margin-right: 0;
+       }
+       .date-selector input, .date-selector button {
+           width: 100%;
+           max-width: 250px;
+       }
+   }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="content-card">
+    <div class="welcome-section">
+        <div class="live-clock">
+            <div class="date-display" id="current-date">{{ selected_date.strftime('%A, %B %d') }}</div>
+            <div class="time-display" id="current-time">--:--:-- IST</div>
+        </div>
+        <h1><i class="fas fa-briefcase"></i> Employee Work Entries</h1>
+    </div>
+
+    <div class="date-selector">
+        <form method="GET">
+            <label for="selected_date">Select Date for Work Entries:</label>
+            <input type="date" id="selected_date" name="selected_date" value="{{ selected_date_str }}">
+            <button type="submit">Update</button>
+        </form>
+    </div>
+
+    {% if work_entries %}
+    <div class="data-table-container">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Employee Name</th>
+                    <th>Employee ID</th>
+                    <th>Date</th>
+                    <th>Work Description</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for work_entry, employee in work_entries %}
+                <tr>
+                    <td>{{ employee.full_name }}</td>
+                    <td>{{ employee.employee_id_str or 'N/A' }}</td>
+                    <td>{{ selected_date.strftime('%d %b %Y') }}</td>
+                    <td>{{ work_entry.work_description }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <i class="fas fa-inbox"></i>
+        <p>No work entries found for {{ selected_date.strftime('%d %b %Y') }}.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function updateClock() {
+    const now = new Date();
+    const istTime = new Date(now.toLocaleString("en-US", {timeZone: "Asia/Kolkata"}));
+
+    const dateElement = document.getElementById('current-date');
+    const timeElement = document.getElementById('current-time');
+
+    const dateStr = istTime.toLocaleDateString('en-IN', {
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric',
+        weekday: 'long'
+    });
+
+    const timeStr = istTime.toLocaleTimeString('en-IN', {
+        hour12: true,
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit'
+    }) + ' IST';
+
+    if (dateElement) dateElement.textContent = dateStr;
+    if (timeElement) timeElement.textContent = timeStr;
+}
+
+// Update clock immediately and then every second
+updateClock();
+setInterval(updateClock, 1000);
+</script>
+{% endblock %}

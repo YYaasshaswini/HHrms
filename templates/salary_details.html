@@ -7,45 +7,49 @@
     .details-grid {
         display: inline-grid;
         grid-template-columns: auto auto;
-        gap: 15px 25px;
+        gap: 10px 20px;
         text-align: left;
-        margin-top: 20px;
-        font-size: 1.1em;
+        margin-top: 15px;
+        font-size: 0.95em;
     }
     .details-grid strong {
         background: var(--color-dark);
         color: white; /* Changed color for better contrast */
-        padding: 8px 12px;
-        border-radius: 4px;
+        padding: 6px 10px;
+        border-radius: 3px;
         text-align: right; /* Align labels right */
+        font-size: 0.85em;
     }
     .details-grid span {
-        padding: 8px 0;
+        padding: 6px 0;
         display: flex; /* Helps align badge vertically */
         align-items: center;
+        font-size: 0.9em;
     }
     .data-table { /* Reuse existing table style */
         width: 100%;
         border-collapse: collapse;
-        margin-top: 20px;
+        margin-top: 15px;
+        font-size: 0.9em;
     }
     .data-table th, .data-table td {
         border: 1px solid var(--color-border);
-        padding: 12px;
+        padding: 8px;
         text-align: left;
     }
     .data-table th {
         background: var(--gradient-dark);
         color: white;
+        font-size: 0.8em;
     }
     .data-table tr:nth-child(even) {
         background-color: #f9f9f9;
     }
     /* Ensure badge style is defined if not already global in base.html */
     .badge {
-        padding: 4px 12px;
-        border-radius: 20px;
-        font-size: 0.85em;
+        padding: 3px 10px;
+        border-radius: 15px;
+        font-size: 0.8em;
         font-weight: 500;
         color: white; /* Default color if needed */
         /* background: var(--color-medium-grey); Re-add if needed */
@@ -55,14 +59,14 @@
     @media (max-width: 768px) {
         .details-grid {
             grid-template-columns: 1fr;
-            gap: 10px;
+            gap: 8px;
         }
         .details-grid strong {
             text-align: left;
         }
         .data-table th, .data-table td {
-            padding: 8px;
-            font-size: 0.9em;
+            padding: 6px;
+            font-size: 0.8em;
         }
     }
 </style>
@@ -70,7 +74,7 @@
 
 {% block content %}
 <div class="content-card">
-    <h1>Salary Details for {{ employee.full_name }}</h1>
+    <h1 style="font-size: 1.4em;">Salary Details for {{ employee.full_name }}</h1>
 
     <div class="details-grid">
         <strong>Name:</strong>
@@ -86,7 +90,7 @@
         {# --- THIS IS THE FIX --- #}
         <span>
         {% if employee.salary is not none %}
-            ${{ "%.2f"|format(employee.salary) }} per month
+            ₹{{ "%.2f"|format(employee.salary * 83) }} per month
         {% else %}
             N/A {# Display N/A if salary is not set #}
         {% endif %}
@@ -102,9 +106,9 @@
         </span>
     </div>
 
-    <hr style="margin: 30px 0;">
+    <hr style="margin: 20px 0;">
 
-    <h2>Payroll History</h2>
+    <h2 style="font-size: 1.2em;">Payroll History</h2>
     {% if payroll_history %}
         <table class="data-table">
             <thead>
@@ -122,7 +126,7 @@
                 <tr>
                     <td>{{ record.month_name }}</td> {# Example: Assuming record has month_name #}
                     <td>{{ record.year }}</td>      {# Example: Assuming record has year #}
-                    <td>${{ "%.2f"|format(record.amount) }}</td> {# Example #}
+                    <td>₹{{ "%.2f"|format(record.amount * 83) }}</td> {# Example #}
                     <td>{{ record.status }}</td>    {# Example #}
                     <td>{{ record.paid_date.strftime('%Y-%m-%d') if record.paid_date else 'N/A' }}</td> {# Example #}
                 </tr>

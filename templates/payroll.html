@@ -4,19 +4,19 @@
 
 {% block head %}
 <style>
-    .page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
-    .data-table { width: 100%; border-collapse: collapse; }
+    .page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+    .data-table { width: 100%; border-collapse: collapse; font-size: 0.9em; }
     .data-table th, .data-table td {
         border-bottom: 1px solid var(--color-border);
-        padding: 12px;
+        padding: 8px;
         text-align: left;
         vertical-align: middle;
         color: black; /* <-- This line forces the text color to black */
     }
-    .data-table th { background: #f8f9fa; font-size: 0.9em; text-transform: uppercase; }
+    .data-table th { background: #f8f9fa; font-size: 0.8em; text-transform: uppercase; }
     .data-table tr:hover { background: #f1f1f1; }
-    .profile-img { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; }
-    .btn-payslip { background: var(--color-primary); color: white; text-decoration: none; padding: 5px 10px; border-radius: 4px; font-size: 0.9em; }
+    .profile-img { width: 35px; height: 35px; border-radius: 50%; object-fit: cover; }
+    .btn-payslip { background: var(--color-primary); color: white; text-decoration: none; padding: 4px 8px; border-radius: 3px; font-size: 0.8em; }
 
     /* Mobile Payroll */
     @media (max-width: 768px) {
@@ -26,19 +26,20 @@
             text-align: center;
         }
         .page-header h1 {
-            margin-bottom: 15px;
+            margin-bottom: 10px;
+            font-size: 1.3em;
         }
         .data-table th, .data-table td {
-            padding: 8px;
-            font-size: 0.9em;
+            padding: 6px;
+            font-size: 0.8em;
         }
         .profile-img {
-            width: 30px;
-            height: 30px;
+            width: 28px;
+            height: 28px;
         }
         .btn-payslip {
-            padding: 4px 8px;
-            font-size: 0.8em;
+            padding: 3px 6px;
+            font-size: 0.75em;
         }
     }
 </style>
@@ -47,7 +48,7 @@
 {% block content %}
 <div class="content-card">
     <div class="page-header">
-        <h1>Payroll Management</h1>
+        <h1 style="font-size: 1.4em;">Payroll Management</h1>
     </div>
     
     <table class="data-table">
@@ -69,14 +70,14 @@
                 <td>{{ employee.full_name }}</td>
                 <td>{{ employee.employee_id_str }}</td>
                 <td>{{ employee.department }}</td>
-                <td>${{ "%.2f"|format(employee.salary) if employee.salary else 'N/A' }}</td>
+                <td>₹{{ "%.2f"|format(employee.salary * 83) if employee.salary else 'N/A' }}</td>
                 <td>
                     {% if employee.salary %}
                         {# --- Dummy Calculations for Demonstration --- #}
                         {% set tax = employee.salary * 0.10 %} {# 10% tax #}
                         {% set deductions = 50.00 %} {# Fixed deductions #}
                         {% set net_salary = employee.salary - tax - deductions %}
-                        ${{ "%.2f"|format(net_salary) }}
+                        ₹{{ "%.2f"|format(net_salary * 83) }}
                     {% else %}
                         N/A
                     {% endif %}
@@ -87,7 +88,7 @@
             </tr>
             {% else %}
             <tr>
-                <td colspan="7" style="text-align: center; padding: 20px;">No employees found.</td>
+                <td colspan="7" style="text-align: center; padding: 15px; font-size: 0.9em;">No employees found.</td>
             </tr>
             {% endfor %}
         </tbody>

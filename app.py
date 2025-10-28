@@ -5,7 +5,7 @@ import io # For in-memory file handling
 from flask import Flask, render_template, redirect, url_for, flash, request, send_file, jsonify
 from flask_login import LoginManager, login_user, logout_user, current_user, login_required
 # --- Make sure models are imported correctly ---
-from models import db, User, Employee, Attendance, LeaveRequest, Query, QueryReply, Holiday, Notification, Activity
+from models import db, User, Employee, Attendance, LeaveRequest, Query, QueryReply, Holiday, Notification, Activity, WorkEntry
 from datetime import datetime, date, timedelta, time # Ensure timedelta/time are imported
 from dateutil.relativedelta import relativedelta # *** ADDED for date calculations ***
 from werkzeug.utils import secure_filename
@@ -93,11 +93,37 @@ def login():
     if current_user.is_authenticated:
         return redirect(url_for('dashboard'))
     if request.method == 'POST':
-        user = User.query.filter_by(username=request.form.get('username')).first()
-        if user and user.check_password(request.form.get('password')):
-            login_user(user)
-            next_page = request.args.get('next')
-            return redirect(next_page or url_for('dashboard'))
+        username = request.form.get('username')
+        password = request.form.get('password')
+        role = request.form.get('role')  # Log the role as well
+        work_description = request.form.get('work_description')
+        print(f"DEBUG: Login attempt - Username: {username}, Role: {role}")
+        user = User.query.filter_by(username=username).first()
+        if user:
+            print(f"DEBUG: User found - ID: {user.id}, Role: {user.role}, Password check: {user.check_password(password)}")
+            if user.check_password(password):
+                login_user(user)
+                # Handle work entry for employees and admins
+                if user.employee and work_description:
+                    today = date.today()
+                    # Check if work entry already exists for today
+                    existing_entry = WorkEntry.query.filter_by(employee_id=user.employee.id, date=today).first()
+                    if existing_entry:
+                        # Update existing entry
+                        existing_entry.work_description = work_description
+                        db.session.commit()
+                    else:
+                        # Create new entry
+                        new_entry = WorkEntry(employee_id=user.employee.id, work_description=work_description)
+                        db.session.add(new_entry)
+                        db.session.commit()
+                next_page = request.args.get('next')
+                print(f"DEBUG: Login successful for user {username}")
+                return redirect(next_page or url_for('dashboard'))
+            else:
+                print(f"DEBUG: Password incorrect for user {username}")
+        else:
+            print(f"DEBUG: User not found for username {username}")
         flash('Invalid username or password.', 'danger')
     return render_template('login.html')
 
@@ -119,10 +145,10 @@ def mark_absent_if_missed():
     today = date.today()
     # Find the most recent COMPLETE workday (yesterday, generally)
     last_workday = today - timedelta(days=1)
-    
-    # We only care about employees
-    all_employees = Employee.query.all()
-    
+
+    # We only care about employees, excluding admin
+    all_employees = Employee.query.filter(Employee.email != 'admin@hrms.com').all()
+
     records_to_commit = []
 
     for employee in all_employees:
@@ -139,17 +165,17 @@ def mark_absent_if_missed():
             LeaveRequest.start_date <= last_workday,
             LeaveRequest.end_date >= last_workday
         ).first()
-        
+
         # If NO attendance record exists AND they weren't on approved leave
         # AND today is AFTER the last workday (prevents marking future days)
         if not attendance_record and not leave_record and today > last_workday:
-            
+
             # Create an entry with 0 hours, which counts as an 'Absent' entry
             new_absence = Attendance(
                 employee_id=employee.id,
                 date=last_workday,
-                check_in_time=datetime.combine(last_workday, time(0, 0, tzinfo=timezone.utc)), 
-                check_out_time=datetime.combine(last_workday, time(0, 0, tzinfo=timezone.utc)), 
+                check_in_time=datetime.combine(last_workday, time(0, 0, tzinfo=timezone.utc)),
+                check_out_time=datetime.combine(last_workday, time(0, 0, tzinfo=timezone.utc)),
                 total_hours=0.0
             )
             records_to_commit.append(new_absence)
@@ -207,6 +233,11 @@ def dashboard():
             Activity.time.cast(db.Date) == selected_date
         ).order_by(Activity.time).all()
 
+        # Get work entries for the selected date
+        work_activities = WorkEntry.query.filter(
+            WorkEntry.date == selected_date
+        ).join(Employee).order_by(WorkEntry.date).all()
+
         # Combine and sort activities by time
         recent_activities = []
 
@@ -261,6 +292,15 @@ def dashboard():
                 'text': activity.text,
                 'time': ist_created,
                 'icon': 'fas fa-key'
+            })
+
+        # Add work entry activities
+        for work_entry in work_activities:
+            recent_activities.append({
+                'type': 'work',
+                'text': f"{work_entry.employee.full_name} logged work: {work_entry.work_description}",
+                'time': None,  # Work entries don't have timestamps, so we'll sort them differently
+                'icon': 'fas fa-briefcase'
             })
 
         # Filter out activities with None time and sort by time (most recent first)
@@ -533,7 +573,7 @@ def delete_employee(employee_id):
         # Deleting Queries and Replies
         queries = Query.query.filter_by(employee_id=employee.id).all()
         for q in queries:
-            QueryReply.query.filter_by(query_id=q.id).delete()
+            QueryReply.query.filter(QueryReply.query_id == q.id).delete()
             db.session.delete(q)
 
         db.session.delete(employee)
@@ -1052,6 +1092,39 @@ def toggle_holiday():
 
 # --- END HOLIDAY TOGGLE ROUTE ---
 
+# --- SUBMIT WORK ENTRY ROUTE ---
+@app.route('/submit_work_entry', methods=['POST'])
+@login_required
+def submit_work_entry():
+    employee = current_user.employee
+    if not employee:
+        flash('Employee record not found.', 'danger')
+        return redirect(url_for('attendance'))
+
+    work_description = request.form.get('work_description', '').strip()
+    if not work_description:
+        flash('Work description cannot be empty.', 'danger')
+        return redirect(url_for('attendance'))
+
+    today = date.today()
+    # Check if work entry already exists for today
+    existing_entry = WorkEntry.query.filter_by(employee_id=employee.id, date=today).first()
+    if existing_entry:
+        # Update existing entry
+        existing_entry.work_description = work_description
+        db.session.commit()
+        flash('Work entry updated successfully!', 'success')
+    else:
+        # Create new entry
+        new_entry = WorkEntry(employee_id=employee.id, work_description=work_description)
+        db.session.add(new_entry)
+        db.session.commit()
+        flash('Work entry submitted successfully!', 'success')
+
+    return redirect(url_for('attendance'))
+
+# --- END SUBMIT WORK ENTRY ROUTE ---
+
 # --- DISMISS NOTIFICATION ROUTE ---
 @app.route('/dismiss_notification/<int:notification_id>', methods=['POST'])
 @login_required
@@ -1073,6 +1146,41 @@ def dismiss_notification(notification_id):
         return jsonify({'success': False, 'message': str(e)})
 
 # --- END DISMISS NOTIFICATION ROUTE ---
+
+# --- GET NOTIFICATIONS ROUTE ---
+@app.route('/get_notifications')
+@login_required
+def get_notifications():
+    notifications = Notification.query.filter_by(user_id=current_user.id).order_by(Notification.created_at.desc()).limit(20).all()
+    return jsonify({
+        'notifications': [{
+            'id': n.id,
+            'message': n.message,
+            'created_at': n.created_at.isoformat(),
+            'is_read': n.is_read
+        } for n in notifications]
+    })
+
+# --- GET NOTIFICATION COUNT ROUTE ---
+@app.route('/get_notification_count')
+@login_required
+def get_notification_count():
+    count = Notification.query.filter_by(user_id=current_user.id, is_read=False).count()
+    return jsonify({'count': count})
+
+# --- MARK ALL NOTIFICATIONS AS READ ROUTE ---
+@app.route('/mark_all_notifications_read', methods=['POST'])
+@login_required
+def mark_all_notifications_read():
+    try:
+        Notification.query.filter_by(user_id=current_user.id, is_read=False).update({'is_read': True})
+        db.session.commit()
+        return jsonify({'success': True})
+    except Exception as e:
+        db.session.rollback()
+        return jsonify({'success': False, 'message': str(e)})
+
+# --- END NOTIFICATION ROUTES ---
 
 
 # --- MODIFIED LEAVE ROUTE ---
@@ -1293,6 +1401,29 @@ def view_query(query_id):
 
                 db.session.add(new_reply)
                 db.session.commit()
+
+                # Create notification for the other party
+                if current_user.role == 'Employee':
+                    # Notify admin/HR about employee reply
+                    admin_users = User.query.filter(User.role.in_(['Admin', 'HR'])).all()
+                    for admin in admin_users:
+                        notification = Notification(
+                            message=f"New reply from {current_user.employee.full_name} on query: {query.subject}",
+                            user_id=admin.id,
+                            query_id=query.id
+                        )
+                        db.session.add(notification)
+                else:
+                    # Notify employee about admin/HR reply
+                    employee_user = query.employee.user
+                    notification = Notification(
+                        message=f"New reply from {current_user.employee.full_name if current_user.employee else 'Admin'} on your query: {query.subject}",
+                        user_id=employee_user.id,
+                        query_id=query.id
+                    )
+                    db.session.add(notification)
+
+                db.session.commit()
                 flash('Reply sent.', 'success')
                 return redirect(url_for('view_query', query_id=query_id)) # Redirect to refresh
             except Exception as e:
@@ -1487,9 +1618,38 @@ def change_password():
         flash(f'An error occurred: {e}', 'danger')
         return redirect(url_for('settings'))
 
-@app.route('/reports')
+@app.route('/reports', defaults={'selected_date': None}, methods=['GET'])
+@app.route('/reports/<selected_date>', methods=['GET'])
 @login_required
-def reports(): flash('Under development.', 'info'); return redirect(url_for('dashboard'))
+def reports(selected_date):
+    if current_user.role not in ['Admin', 'HR']:
+        flash('Permission denied.', 'danger')
+        return redirect(url_for('dashboard'))
+
+    today = date.today()
+
+    # Handle date selection
+    if selected_date:
+        try:
+            selected_date_obj = datetime.strptime(selected_date, '%Y-%m-%d').date()
+        except (ValueError, TypeError):
+            selected_date_obj = today
+    else:
+        selected_date_obj = today
+
+    selected_date_str = selected_date_obj.strftime('%Y-%m-%d')
+
+    # Get work entries for the selected date with employee details
+    work_entries = db.session.query(WorkEntry, Employee).join(Employee).filter(
+        WorkEntry.date == selected_date_obj
+    ).order_by(WorkEntry.id.desc()).all()
+
+    return render_template('work.html',
+                          work_entries=work_entries,
+                          selected_date=selected_date_obj,
+                          selected_date_str=selected_date_str,
+                          today=today,
+                          title=f"Employee Work Entries - {selected_date_obj.strftime('%d %b %Y')}")
 
 
 # --- Main Execution ---

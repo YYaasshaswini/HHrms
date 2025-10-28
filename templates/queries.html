@@ -10,14 +10,14 @@
     <div class="page-header">
         <div class="row align-items-center">
             <div class="col">
-                <h3 class="page-title">{{ title }}</h3>
+                <h3 class="page-title" style="font-size: 1.4em;">{{ title }}</h3>
                 <ul class="breadcrumb">
-                    <li class="breadcrumb-item active">Dashboard</li>
+                    <li class="breadcrumb-item active" style="font-size: 0.9em;">Notifications</li>
                 </ul>
             </div>
             {% if current_user.role == 'Employee' and action != 'new' %}
             <div class="col-auto float-right ml-auto">
-                <a href="{{ url_for('new_query') }}" class="btn btn-primary"><i class="fas fa-plus"></i> New Query</a>
+                <a href="{{ url_for('new_query') }}" class="btn btn-primary" style="font-size: 0.9em; padding: 6px 12px;"><i class="fas fa-plus"></i> New Query</a>
             </div>
             {% endif %}
         </div>
@@ -32,20 +32,197 @@
                 text-align: center;
             }
             .page-header .col-auto {
-                margin-top: 15px;
+                margin-top: 10px;
             }
-            .table-responsive {
-                overflow-x: auto;
+            .query-cards {
+                grid-template-columns: 1fr;
             }
-            .table th, .table td {
-                padding: 8px;
-                font-size: 0.9em;
-                white-space: nowrap;
+            .query-card {
+                font-size: 1em;
             }
             .btn {
-                padding: 6px 12px;
-                font-size: 0.9em;
+                padding: 8px 16px;
+                font-size: 1em;
             }
+        }
+
+        /* Orange and Gold Theme */
+        body {
+            background: linear-gradient(135deg, #fff3cd 0%, #ffeaa7 100%);
+        }
+        .content-card {
+            background: linear-gradient(135deg, #fff8e1 0%, #ffecb3 100%);
+            border-radius: 15px;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+        }
+        .page-title {
+            color: #d2691e;
+            font-size: 2em !important;
+            font-weight: bold;
+        }
+        .breadcrumb {
+            font-size: 1.1em;
+        }
+
+        /* Search Bar */
+        .search-container {
+            position: relative;
+            max-width: 400px;
+            margin: 0 auto;
+        }
+        .search-input {
+            width: 100%;
+            padding: 12px 45px 12px 15px;
+            border: 2px solid #ff8c00;
+            border-radius: 25px;
+            font-size: 1em;
+            background: linear-gradient(135deg, #fff8e1 0%, #ffecb3 100%);
+            color: #8b4513;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+        .search-input:focus {
+            border-color: #ffd700;
+            box-shadow: 0 0 10px rgba(255, 140, 0, 0.3);
+        }
+        .search-icon {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #ff8c00;
+            font-size: 1.2em;
+        }
+
+        /* Query Cards Layout - WhatsApp Style */
+        .query-cards {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 20px;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        .query-card-link {
+            text-decoration: none;
+            color: inherit;
+            display: block;
+        }
+        .query-card {
+            background: linear-gradient(135deg, #fff 0%, #f8f9fa 100%);
+            border-radius: 10px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            padding: 15px;
+            transition: all 0.3s ease;
+            animation: fadeInUp 0.6s ease-out;
+            border-left: 4px solid #ff8c00;
+            position: relative;
+            cursor: pointer;
+        }
+        .query-card:hover {
+            background: linear-gradient(135deg, #fff 0%, #fff3cd 100%);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+            transform: translateX(5px);
+        }
+        .query-card:active {
+            transform: scale(0.98);
+        }
+        .query-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 12px;
+        }
+        .query-subject {
+            font-size: 1.2em;
+            color: #333;
+            font-weight: 600;
+            flex: 1;
+            margin-right: 10px;
+        }
+        .query-status-badge {
+            flex-shrink: 0;
+        }
+        .query-status {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 15px;
+            font-size: 0.8em;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+        .status-open {
+            background: linear-gradient(45deg, #ff6347, #ff4500);
+            color: white;
+        }
+        .status-in-progress {
+            background: linear-gradient(45deg, #ffa500, #ff8c00);
+            color: white;
+        }
+        .status-closed {
+            background: linear-gradient(45deg, #32cd32, #228b22);
+            color: white;
+        }
+        .query-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.9em;
+            color: #666;
+        }
+        .meta-item i {
+            color: #ff8c00;
+            width: 14px;
+        }
+        .slide-button {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: linear-gradient(45deg, #ff8c00, #ffd700);
+            border: none;
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            color: #8b4513;
+            font-size: 1.5em;
+            cursor: pointer;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+            transition: all 0.3s ease;
+            z-index: 1000;
+        }
+        .slide-button:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.3);
+        }
+        .no-queries {
+            text-align: center;
+            font-size: 1.3em;
+            color: #d2691e;
+            padding: 40px;
+        }
+
+        /* Animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .query-card:nth-child(odd) {
+            animation-delay: 0.1s;
+        }
+        .query-card:nth-child(even) {
+            animation-delay: 0.2s;
         }
     </style>
 
@@ -53,22 +230,22 @@
     <div class="row">
         <div class="col-md-12">
             <div class="card">
-                <div class="card-header">
-                    <h4 class="card-title mb-0">Submit a New Query</h4>
+                <div class="card-header" style="padding: 12px;">
+                    <h4 class="card-title mb-0" style="font-size: 1.2em;">Submit a New Query</h4>
                 </div>
-                <div class="card-body">
+                <div class="card-body" style="padding: 15px;">
                     <form action="{{ url_for('new_query') }}" method="POST">
                         <div class="form-group">
-                            <label>Subject</label>
-                            <input type="text" class="form-control" name="subject" style="max-width: 250px;" required>
+                            <label style="font-size: 0.9em;">Subject</label>
+                            <input type="text" class="form-control" name="subject" style="max-width: 200px; font-size: 0.9em; padding: 6px;" required>
                         </div>
                         <div class="form-group">
-                            <label>Message</label>
-                            <input type="text" class="form-control" name="message" placeholder="Enter your query (max 20 characters)" maxlength="20" style="max-width: 250px;" required>
+                            <label style="font-size: 0.9em;">Message</label>
+                            <input type="text" class="form-control" name="message" placeholder="Enter your query (max 20 characters)" maxlength="20" style="max-width: 200px; font-size: 0.9em; padding: 6px;" required>
                         </div>
                         <div class="text-right">
-                            <a href="{{ url_for('queries') }}" class="btn btn-secondary">Cancel</a>
-                            <button type="submit" class="btn btn-primary">Submit Query</button>
+                            <a href="{{ url_for('queries') }}" class="btn btn-secondary" style="font-size: 0.9em; padding: 6px 12px;">Cancel</a>
+                            <button type="submit" class="btn btn-primary" style="font-size: 0.9em; padding: 6px 12px;">Submit Query</button>
                         </div>
                     </form>
                 </div>
@@ -77,60 +254,92 @@
     </div>
 
     {% else %}
-    <div class="row">
-        <div class="col-md-12">
-            <div class="card">
-                <div class="card-body">
-                    <div class="table-responsive">
-                        <table class="table table-striped custom-table mb-0 datatable">
-                            <thead>
-                                <tr>
-                                    <th>Subject</th>
-                                    {% if current_user.role in ['Admin', 'HR'] %}
-                                    <th>Employee</th>
-                                    {% endif %}
-                                    <th>Submitted On</th>
-                                    {% if current_user.role in ['Admin', 'HR'] %}
-                                    <th>Status</th>
-                                    {% endif %}
-                                    <th class="text-right">Action</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {% for query in all_queries %}
-                                <tr>
-                                    <td>{{ query.subject }}</td>
-                                    {% if current_user.role in ['Admin', 'HR'] %}
-                                    <td>{{ query.employee.full_name }}</td>
-                                    {% endif %}
-                                    <td>{{ query.created_at.strftime('%d %b %Y, %I:%M %p') }}</td>
-                                    {% if current_user.role in ['Admin', 'HR'] %}
-                                    <td>
-                                        <span class="badge {% if query.status == 'Open' %}badge-danger{% elif query.status == 'In Progress' %}badge-warning{% else %}badge-success{% endif %}">{{ query.status }}</span>
-                                    </td>
-                                    {% endif %}
-                                    <td class="text-right">
-                                        <a class="btn btn-sm" style="background-color: orange; color: black;" href="{{ url_for('view_query', query_id=query.id) }}">
-                                            <i class="fas fa-eye"></i> View
-                                        </a>
-                                    </td>
-                                </tr>
-                                {% else %}
-                                <tr>
-                                    <td colspan="{% if current_user.role in ['Admin', 'HR'] %}5{% else %}3{% endif %}" class="text-center">No queries found.</td>
-                                </tr>
-                                {% endfor %}
-                            </tbody>
-                        </table>
+    <!-- Search Bar -->
+    <div class="search-container" style="margin-bottom: 20px;">
+        <input type="text" id="searchInput" placeholder="Search by employee name..." class="search-input">
+        <i class="fas fa-search search-icon"></i>
+    </div>
+
+    <div class="query-cards" id="queryCards">
+        {% for query in all_queries %}
+        <a href="{{ url_for('view_query', query_id=query.id) }}" class="query-card-link">
+            <div class="query-card" data-employee="{{ query.employee.full_name if current_user.role in ['Admin', 'HR'] else '' }}">
+                <div class="query-header">
+                    <div class="query-subject">{{ query.subject }}</div>
+                    {% if current_user.role in ['Admin', 'HR'] %}
+                    <div class="query-status-badge">
+                        <span class="query-status {% if query.status == 'Open' %}status-open{% elif query.status == 'In Progress' %}status-in-progress{% else %}status-closed{% endif %}">{{ query.status }}</span>
+                    </div>
+                    {% endif %}
+                </div>
+                {% if current_user.role in ['Admin', 'HR'] %}
+                <div class="query-meta">
+                    <div class="meta-item">
+                        <i class="fas fa-user"></i>
+                        <span>{{ query.employee.full_name }}</span>
+                    </div>
+                    <div class="meta-item">
+                        <i class="fas fa-calendar"></i>
+                        <span>{{ query.created_at.strftime('%d %b %Y') }}</span>
+                    </div>
+                    <div class="meta-item">
+                        <i class="fas fa-clock"></i>
+                        <span>{{ query.created_at.strftime('%I:%M %p') }}</span>
                     </div>
                 </div>
+                {% else %}
+                <div class="query-meta">
+                    <div class="meta-item">
+                        <i class="fas fa-calendar"></i>
+                        <span>{{ query.created_at.strftime('%d %b %Y, %I:%M %p') }}</span>
+                    </div>
+                </div>
+                {% endif %}
             </div>
-        </div>
+        </a>
+        {% else %}
+        <div class="no-queries" id="noQueries">No queries found.</div>
+        {% endfor %}
     </div>
+    <button class="slide-button" onclick="scrollToTop()"><i class="fas fa-arrow-up"></i></button>
     {% endif %}
 </div>
 {% endblock %}
 
 {% block scripts %}
 {{ super() }}
+<script>
+function scrollToTop() {
+    window.scrollTo({top: 0, behavior: 'smooth'});
+}
+
+// Search functionality
+document.addEventListener('DOMContentLoaded', function() {
+    const searchInput = document.getElementById('searchInput');
+    const queryCards = document.querySelectorAll('.query-card');
+    const noQueries = document.getElementById('noQueries');
+
+    searchInput.addEventListener('input', function() {
+        const searchTerm = this.value.toLowerCase();
+        let visibleCount = 0;
+
+        queryCards.forEach(card => {
+            const employeeName = card.getAttribute('data-employee').toLowerCase();
+            if (employeeName.includes(searchTerm)) {
+                card.style.display = 'block';
+                visibleCount++;
+            } else {
+                card.style.display = 'none';
+            }
+        });
+
+        if (visibleCount === 0 && queryCards.length > 0) {
+            noQueries.style.display = 'block';
+            noQueries.textContent = 'No queries found matching your search.';
+        } else {
+            noQueries.style.display = 'none';
+        }
+    });
+});
+</script>
 {% endblock %} ```

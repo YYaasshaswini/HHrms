@@ -52,9 +52,12 @@ class Employee(db.Model):
     # *** MODIFIED: Changed lazy=True to lazy='dynamic' to enable .filter_by() ***
     attendance_records = db.relationship('Attendance', backref='employee', lazy='dynamic', cascade="all, delete-orphan")
     leave_requests = db.relationship('LeaveRequest', backref='employee', lazy=True, cascade="all, delete-orphan")
-    
+
     # *** ADDED: Relationship to Query ***
     queries = db.relationship('Query', backref='employee', lazy=True, cascade="all, delete-orphan")
+
+    # *** ADDED: Relationship to WorkEntry ***
+    work_entries = db.relationship('WorkEntry', backref='employee', lazy=True, cascade="all, delete-orphan")
 
     @property
     def full_name(self):
@@ -108,7 +111,7 @@ class Query(db.Model):
     employee_id = db.Column(db.Integer, db.ForeignKey('employee.id'), nullable=False)
     
     # This links to all the replies in this thread
-    replies = db.relationship('QueryReply', backref='query', lazy=True, cascade="all, delete-orphan", order_by='QueryReply.created_at')
+    replies = db.relationship('QueryReply', backref='parent_query', lazy=True, cascade="all, delete-orphan", order_by='QueryReply.created_at')
 
     def __repr__(self):
         return f'<Query {self.id}: {self.subject}>'
@@ -154,8 +157,19 @@ class Notification(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     message = db.Column(db.Text, nullable=False)
     user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)
+    query_id = db.Column(db.Integer, db.ForeignKey('query.id'), nullable=True)
     created_at = db.Column(db.DateTime, default=datetime.now(timezone.utc))
     is_read = db.Column(db.Boolean, default=False)
 
     def __repr__(self):
         return f'<Notification {self.id}: {self.message[:50]}...>'
+
+class WorkEntry(db.Model):
+    """Daily work entries for employees."""
+    id = db.Column(db.Integer, primary_key=True)
+    employee_id = db.Column(db.Integer, db.ForeignKey('employee.id'), nullable=False)
+    date = db.Column(db.Date, nullable=False, default=lambda: datetime.now(timezone.utc).date())
+    work_description = db.Column(db.Text, nullable=False)
+
+    def __repr__(self):
+        return f'<WorkEntry for {self.employee_id} on {self.date}>'

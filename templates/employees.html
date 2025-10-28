@@ -5,8 +5,8 @@
 {% block head %}
 <style>
     /* --- STYLES FOR THE LIST VIEW --- */
-    .page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 10px; }
-    .btn-add { background: var(--color-success); color: rgb(249, 246, 246); text-decoration: none; padding: 10px 20px; border-radius: 5px; font-weight: bold; transition: background 0.2s; }
+    .page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; flex-wrap: wrap; gap: 8px; }
+    .btn-add { background: var(--color-success); color: rgb(249, 246, 246); text-decoration: none; padding: 8px 16px; border-radius: 4px; font-weight: bold; font-size: 0.9em; transition: background 0.2s; }
     .btn-add:hover { background: #2ecc71; }
 
     /* Mobile Page Header */
@@ -17,20 +17,21 @@
             text-align: center;
         }
         .page-header h1 {
-            margin-bottom: 15px;
+            margin-bottom: 10px;
+            font-size: 1.3em;
         }
         .btn-add {
             align-self: center;
-            max-width: 200px;
+            max-width: 180px;
         }
     }
-    .data-table { width: 100%; border-collapse: collapse; }
-    .data-table th, .data-table td { border-bottom: 1px solid var(--color-border); padding: 12px; text-align: left; vertical-align: middle; }
-    .data-table th { background: #f8f9fa; font-size: 0.9em; text-transform: uppercase; color: black; }
+    .data-table { width: 100%; border-collapse: collapse; font-size: 0.9em; }
+    .data-table th, .data-table td { border-bottom: 1px solid var(--color-border); padding: 8px; text-align: left; vertical-align: middle; }
+    .data-table th { background: #f8f9fa; font-size: 0.8em; text-transform: uppercase; color: black; }
     .data-table tr:hover { background: #f1f1f1; }
-    .profile-img { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; }
-    .action-btns { display: flex; gap: 5px; align-items: center; }
-    .btn-action { text-decoration: none; color: white; padding: 5px 10px; border-radius: 4px; font-size: 0.9em; }
+    .profile-img { width: 35px; height: 35px; border-radius: 50%; object-fit: cover; }
+    .action-btns { display: flex; gap: 3px; align-items: center; }
+    .btn-action { text-decoration: none; color: white; padding: 4px 8px; border-radius: 3px; font-size: 0.8em; }
 
     /* Style for button elements to match link elements */
     button.btn-action {
@@ -44,36 +45,36 @@
     .btn-delete { background: var(--color-danger); }
 
     /* --- STYLES FOR THE ADD/EDIT FORM --- */
-    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 15px; }
 
     /* Mobile Form Grid */
     @media (max-width: 768px) {
         .form-grid {
             grid-template-columns: 1fr;
-            gap: 15px;
+            gap: 12px;
         }
     }
-    .form-group label { display: block; margin-bottom: 5px; font-weight: 600; }
-    .form-group input, .form-group select { width: 100%; padding: 10px; border: 1px solid var(--color-border); border-radius: 4px; font-size: 1em; }
-    .btn-submit { background: var(--color-primary); color: white; border: none; padding: 12px 25px; font-size: 1.1em; border-radius: 5px; cursor: pointer; margin-top: 20px; transition: background 0.2s; }
+    .form-group label { display: block; margin-bottom: 3px; font-weight: 600; font-size: 0.9em; }
+    .form-group input, .form-group select { width: 100%; padding: 8px; border: 1px solid var(--color-border); border-radius: 3px; font-size: 0.9em; }
+    .btn-submit { background: var(--color-primary); color: white; border: none; padding: 10px 20px; font-size: 1em; border-radius: 4px; cursor: pointer; margin-top: 15px; transition: background 0.2s; }
     .btn-submit:hover { background: var(--color-secondary); }
 
     /* --- STYLES FOR THE VIEW DETAILS PAGE --- */
     .details-container { text-align: center; }
-    .profile-pic-large { width: 150px; height: 150px; border-radius: 50%; object-fit: cover; margin-bottom: 20px; border: 5px solid rgb(17, 16, 16); box-shadow: var(--shadow-md); }
-    .details-grid { display: inline-grid; grid-template-columns: auto auto; gap: 15px 25px; text-align: left; margin-top: 20px; font-size: 1.1em; }
-    .details-grid strong { background: var(--color-dark); color: white; padding: 8px 12px; border-radius: 4px; text-align: right;} /* Adjusted text color and alignment */
-    .details-grid span { padding: 8px 0; }
+    .profile-pic-large { width: 120px; height: 120px; border-radius: 50%; object-fit: cover; margin-bottom: 15px; border: 3px solid rgb(17, 16, 16); box-shadow: var(--shadow-md); }
+    .details-grid { display: inline-grid; grid-template-columns: auto auto; gap: 10px 20px; text-align: left; margin-top: 15px; font-size: 0.95em; max-width: 400px; }
+    .details-grid strong { background: var(--color-dark); color: white; padding: 4px 8px; border-radius: 3px; text-align: right; font-size: 0.85em;} /* Adjusted text color and alignment */
+    .details-grid span { padding: 4px 0; font-size: 0.9em; }
 
     /* Mobile Details */
     @media (max-width: 768px) {
         .profile-pic-large {
-            width: 120px;
-            height: 120px;
+            width: 100px;
+            height: 100px;
         }
         .details-grid {
             grid-template-columns: 1fr;
-            gap: 10px;
+            gap: 8px;
         }
         .details-grid strong {
             text-align: left;
@@ -88,7 +89,7 @@
     {# --- VIEW 1: LIST ALL EMPLOYEES --- #}
     {% if action == 'list' %}
     <div class="page-header">
-        <h1 style="color: black;">Manage Employees</h1>
+        <h1 style="color: black; font-size: 1.4em;">Manage Employees</h1>
         <a href="{{ url_for('add_employee') }}" class="btn-add"><i class="fas fa-plus"></i> Add New Employee</a>
     </div>
     <table class="data-table">
@@ -116,7 +117,7 @@
                 </td>
             </tr>
             {% else %}
-            <tr><td colspan="7" style="text-align: center; padding: 20px;">No employees found.</td></tr>
+            <tr><td colspan="7" style="text-align: center; padding: 15px; font-size: 0.9em;">No employees found.</td></tr>
             {% endfor %}
         </tbody>
     </table>
@@ -125,7 +126,7 @@
 
     {# --- VIEW 2: ADD A NEW EMPLOYEE --- #}
     {% if action == 'add' %}
-    <h1>Add New Employee</h1>
+    <h1 style="font-size: 1.4em;">Add New Employee</h1>
     <form method="POST" action="{{ url_for('add_employee') }}" enctype="multipart/form-data">
         <div class="form-grid">
             <div class="form-group"><label for="first_name">First Name</label><input type="text" id="first_name" name="first_name" value="{{ form_data.first_name if form_data else '' }}" required></div>
@@ -151,29 +152,31 @@
     {# --- VIEW 3: VIEW A SINGLE EMPLOYEE'S DETAILS --- #}
     {% if action == 'view' %}
     <div class="details-container">
-        <h1>Employee Details</h1>
-        <img src="{{ url_for('static', filename='profile_pics/' + employee.image_file) }}" alt="Profile Picture" class="profile-pic-large">
-        <div class="details-grid">
-             <strong style="color: black;">Name:</strong> <span style="color: black;">{{ employee.full_name }}</span>
-             <strong style="color: black;">Employee ID:</strong> <span style="color: black;">{{ employee.employee_id_str }}</span>
-             <strong style="color: black;">Date of Birth:</strong> <span style="color: black;">{{ employee.dob.strftime('%B %d, %Y') if employee.dob else 'N/A' }}</span>
-             <strong style="color: black;">Joining Date:</strong> <span style="color: black;">{{ employee.joining_date.strftime('%B %d, %Y') if employee.joining_date else 'N/A' }}</span>
-             <strong style="color: black;">Gender:</strong> <span style="color: black;">{{ employee.gender }}</span>
-             <strong style="color: black;">Department:</strong> <span style="color: black;">{{ employee.department }}</span>
-             <strong style="color: black;">Marital Status:</strong> <span style="color: black;">{{ employee.marital_status }}</span>
-             {% if employee.resume_file %}
-             <strong style="color: black;">Resume:</strong> <span style="color: black;"><a href="{{ url_for('download_resume', employee_id=employee.id) }}" style="color: blue;">Download Resume</a></span>
-             {% else %}
-             <strong style="color: black;">Resume:</strong> <span style="color: black;">Not uploaded</span>
-             {% endif %}
-         </div>
+        <h1 style="font-size: 1.4em;">Employee Details</h1>
+        <div style="display: flex; align-items: center; justify-content: center; gap: 30px; margin-bottom: 20px;">
+            <img src="{{ url_for('static', filename='profile_pics/' + employee.image_file) }}" alt="Profile Picture" style="width: 200px; height: 200px; border-radius: 50%; object-fit: cover; border: 4px solid #333; box-shadow: var(--shadow-lg);">
+            <div class="details-grid" style="flex: 1; margin-top: 0;">
+                 <strong style="color: white;">Name:</strong> <span style="color: rgb(12, 12, 12);">{{ employee.full_name }}</span>
+                 <strong style="color: white;">Employee ID:</strong> <span style="color: rgb(30, 29, 29);">{{ employee.employee_id_str }}</span>
+                 <strong style="color: white;">Date of Birth:</strong> <span style="color: rgb(16, 16, 16);">{{ employee.dob.strftime('%B %d, %Y') if employee.dob else 'N/A' }}</span>
+                 <strong style="color: white;">Joining Date:</strong> <span style="color: rgb(16, 16, 16);">{{ employee.joining_date.strftime('%B %d, %Y') if employee.joining_date else 'N/A' }}</span>
+                 <strong style="color: white;">Gender:</strong> <span style="color: rgb(25, 24, 24);">{{ employee.gender }}</span>
+                 <strong style="color: white;">Department:</strong> <span style="color: rgb(14, 13, 13);">{{ employee.department }}</span>
+                 <strong style="color: white;">Marital Status:</strong> <span style="color: rgb(16, 16, 16);">{{ employee.marital_status }}</span>
+                 {% if employee.resume_file %}
+                 <strong style="color: white;">Resume:</strong> <span style="color: rgb(16, 15, 15);"><a href="{{ url_for('download_resume', employee_id=employee.id) }}" style="color: #4a90e2;">Download Resume</a></span>
+                 {% else %}
+                 <strong style="color: white;">Resume:</strong> <span style="color: rgb(18, 17, 17);">Not uploaded</span>
+                 {% endif %}
+             </div>
+        </div>
     </div>
     {% endif %}
 
 
     {# --- VIEW 4: EDIT AN EXISTING EMPLOYEE --- #}
     {% if action == 'edit' %}
-    <h1>Edit Employee: {{ employee.full_name }}</h1>
+    <h1 style="font-size: 1.4em;">Edit Employee: {{ employee.full_name }}</h1>
 
     <form method="POST" action="{{ url_for('edit_employee', employee_id=employee.id) }}" enctype="multipart/form-data">
         <div class="form-grid">
