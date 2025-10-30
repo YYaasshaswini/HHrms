@@ -117,6 +117,18 @@ def login():
                         new_entry = WorkEntry(employee_id=user.employee.id, work_description=work_description)
                         db.session.add(new_entry)
                         db.session.commit()
+
+                # Create notification for admin about user login
+                if user.role != 'Admin':
+                    admin_users = User.query.filter_by(role='Admin').all()
+                    for admin in admin_users:
+                        notification = Notification(
+                            message=f"User {user.username} logged in at {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}",
+                            user_id=admin.id
+                        )
+                        db.session.add(notification)
+                    db.session.commit()
+
                 next_page = request.args.get('next')
                 print(f"DEBUG: Login successful for user {username}")
                 return redirect(next_page or url_for('dashboard'))
@@ -130,6 +142,8 @@ def login():
 @app.route('/logout')
 @login_required
 def logout():
+    # Logout notification removed as per user request
+
     logout_user()
     flash('You have been logged out.', 'success')
     return redirect(url_for('login'))

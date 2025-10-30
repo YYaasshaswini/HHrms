@@ -241,7 +241,7 @@
                         </div>
                         <div class="form-group">
                             <label style="font-size: 0.9em;">Message</label>
-                            <input type="text" class="form-control" name="message" placeholder="Enter your query (max 20 characters)" maxlength="20" style="max-width: 200px; font-size: 0.9em; padding: 6px;" required>
+                            <textarea class="form-control" name="message" placeholder="Enter your query (detailed description allowed)" rows="6" style="max-width: 400px; font-size: 0.9em; padding: 8px; resize: vertical;" required></textarea>
                         </div>
                         <div class="text-right">
                             <a href="{{ url_for('queries') }}" class="btn btn-secondary" style="font-size: 0.9em; padding: 6px 12px;">Cancel</a>

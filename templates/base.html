@@ -49,6 +49,7 @@
         justify-content: space-between;
         align-items: center;
         gap: 20px;
+        position: relative;
     }
     .navbar .logo img {
         height: 120px; /* Increased logo size for desktop */
@@ -119,6 +120,7 @@
         cursor: pointer;
         margin-left: auto;
         order: 2;
+        position: relative;
     }
     .nav-links.mobile-hidden {
         display: none;
@@ -126,6 +128,7 @@
     @media (max-width: 1024px) {
         .navbar-toggle {
             display: block;
+            position: relative;
         }
         .navbar {
             padding: 10px 15px;
@@ -147,6 +150,7 @@
             padding: 12px 0;
             border-radius: 5px;
             box-shadow: var(--shadow-lg);
+            margin-top: 0;
         }
         .navbar .nav-links.show {
             display: flex;
@@ -177,6 +181,13 @@
         .navbar .nav-links a:hover {
             background: var(--color-secondary);
             transform: translateY(-1px);
+        }
+        .navbar .nav-links a[href*="notifications"] {
+            background: var(--color-primary);
+            color: white;
+        }
+        .navbar .nav-links a[href*="notifications"]:hover {
+            background: var(--color-secondary);
         }
     }
 
@@ -251,6 +262,24 @@
         .footer .user-info {
             flex-direction: column;
             gap: 4px;
+            white-space: nowrap;
+        }
+        .footer .user-info strong {
+            display: block;
+        }
+        .footer .user-info .badge {
+            display: block;
+            margin-top: 4px;
+        }
+        .footer p {
+            margin: 0 0 8px 0;
+        }
+        .footer .user-info {
+            margin-top: 8px;
+        }
+        .footer .user-info div {
+            display: block;
+            text-align: center;
         }
     }
     .badge { padding: 5px 12px; border-radius: 20px; font-size: 0.85em; font-weight: 600; color: white; background: var(--color-medium-grey); }
@@ -322,6 +351,7 @@
     .notification-message {
         font-size: 0.9em;
         margin-bottom: 5px;
+        color: grey;
     }
     .notification-time {
         font-size: 0.8em;
@@ -373,7 +403,7 @@
             </div>
         </div>
         <div class="notifications-footer">
-            <a href="#" onclick="markAllAsRead(); return false;" style="color: #f39c12; text-decoration: none; font-size: 0.9em;">Mark all as read</a>
+            <a href="#" onclick="markAllAsRead(); return false;" style="color: white; text-decoration: none; font-size: 0.9em; cursor: default;">Mark all as read</a>
         </div>
     </div>
                 {% if current_user.role in ['Admin', 'HR'] %}
@@ -382,6 +412,21 @@
                 <a href="{{ url_for('attendance') }}"><i class="fas fa-clock"></i> Attendance</a>
                 <a href="{{ url_for('leave_management') }}"><i class="fas fa-calendar-alt"></i> Leave</a>
                 <a href="{{ url_for('queries') }}"><i class="fas fa-comments"></i> Queries</a>
+                {% set unread_count = current_user.notifications|selectattr('is_read', 'equalto', False)|list|length %}
+                <a href="#" onclick="toggleNotifications(); return false;"><i class="fas fa-bell"></i> Notifications
+                    {% if unread_count > 0 %}
+                    <span class="notification-count">{{ unread_count }}</span>
+                    {% endif %}
+                </a>
+                <div class="dropdown">
+                    <button class="dropdown-toggle">
+                        <i class="fas fa-cog"></i> Settings <i class="fas fa-caret-down"></i>
+                    </button>
+                    <div class="dropdown-content">
+                        <a href="{{ url_for('settings') }}"><i class="fas fa-key"></i> Password Change</a>
+                        <a href="{{ url_for('logout') }}"><i class="fas fa-sign-out-alt"></i> Logout</a>
+                    </div>
+                </div>
                 <div class="dropdown">
                     <button class="dropdown-toggle">
                         <i class="fas fa-user"></i> {{ current_user.username }} <i class="fas fa-caret-down"></i>
@@ -396,8 +441,6 @@
                             <span class="notification-count">{{ unread_count }}</span>
                             {% endif %}
                         </a>
-                        <a href="{{ url_for('settings') }}"><i class="fas fa-cog"></i> Settings</a>
-                        <a href="{{ url_for('logout') }}"><i class="fas fa-sign-out-alt"></i> Logout</a>
                     </div>
                 </div>
                 <span class="navbar-date">
@@ -431,8 +474,8 @@
         <div class="container">
             <p>&copy; 2025 Dev Creations And Solutions</p>
             <div class="user-info">
-                <i class="fas fa-user-circle"></i>
-                Logged in as: <strong>{{ current_user.username }}</strong> | Role: <span class="badge badge-primary">{{ current_user.role }}</span>
+                <div><i class="fas fa-user-circle"></i> Logged in as: <strong>{{ current_user.username }}</strong></div>
+                <div>Role: <span class="badge badge-primary">{{ current_user.role }}</span></div>
             </div>
         </div>
     </footer>
